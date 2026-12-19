@@ -422,10 +422,19 @@ describe('Settings Router Security Tests', () => {
     const handler = getHandler(createSettingsRouter(mockCtx as SettingsRouterContext), '/settings', 'post');
     const res = createMockRes();
 
-    await handler({ body: { telegramSignalNotificationsEnabled: true, telegramSignalMinScore: 120 } } as any, res);
+    await handler({
+      body: {
+        telegramSignalNotificationsEnabled: true,
+        telegramSignalMinScore: 120,
+        minExpectedNetPnlPct: 0.25,
+        realMaxClusterRiskPct: 2
+      }
+    } as any, res);
 
     expect(realSettings.telegramSignalNotificationsEnabled).toBe(true);
     expect(realSettings.telegramSignalMinScore).toBe(95);
+    expect(realSettings.minExpectedNetPnlPct).toBe(0.25);
+    expect(realSettings.realMaxClusterRiskPct).toBe(2);
     expect(mockCtx.saveSettings).toHaveBeenCalledTimes(1);
     expect(res.jsonData.data.telegramSignalNotificationsEnabled).toBe(true);
   });

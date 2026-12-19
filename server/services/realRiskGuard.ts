@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { atomicWriteJson } from '../atomicDbSaver.ts';
 import { safeJsonParse } from '../utils/jsonRepair.ts';
+import { evaluateClusterConcentration } from './riskRewardGuard.ts';
 
 export const REAL_EQUITY_STALE_MS = 90_000;
 export const REAL_RISK_COST_BUFFER_FRAC = 0.002; // 0.20% round-trip cost reserve
@@ -66,6 +67,9 @@ export interface RealTradeSizingParams {
   openRealTrades: any[];
   minNotionalUsd?: number;
   nowTs?: number;
+  side?: string;
+  signalFamily?: string;
+  maxClusterRiskPct?: number;
 }
 
 export interface RealTradeSizingResult {
@@ -79,6 +83,8 @@ export interface RealTradeSizingResult {
   remainingAggregateBudgetUsd: number;
   perTradeRiskBudgetUsd: number;
   estimatedRiskUsd: number;
+  clusterRiskPct?: number;
+  maxClusterRiskPct?: number;
 }
 
 export function resolveRealRiskConfig(settings: any = {}): RealRiskConfig {
@@ -602,6 +608,30 @@ export class RealRiskGuard {
     const cappedNotionalUsd = Math.min(desiredNotionalUsd, maxNotionalUsd);
     const cappedMarginUsd = Number((cappedNotionalUsd / leverage).toFixed(2));
     const estimatedRiskUsd = Number((cappedNotionalUsd * riskPerNotionalDollar).toFixed(4));
+    const concentration = evaluateClusterConcentration({
+      side: params.side,
+      signalFamily: params.signalFamily,
+      openRealTrades: params.openRealTrades,
+      additionalRiskUsd: estimatedRiskUsd,
+      equityUsd: equity,
+      maxClusterRiskPct: params.maxClusterRiskPct
+    });
+    if (!concentration.approved) {
+      return {
+        approved: false,
+        reason: concentration.reason,
+        cappedMarginUsd: 0,
+        cappedNotionalUsd: 0,
+        maxNotionalUsd: Number(maxNotionalUsd.toFixed(2)),
+        openRiskUsd,
+        remainingTotalBudgetUsd: Number(remainingTotalBudgetUsd.toFixed(4)),
+        remainingAggregateBudgetUsd: Number(remainingAggregateBudgetUsd.toFixed(4)),
+        perTradeRiskBudgetUsd: Number(perTradeRiskBudgetUsd.toFixed(4)),
+        estimatedRiskUsd: 0,
+        clusterRiskPct: concentration.clusterRiskPct,
+        maxClusterRiskPct: concentration.maxClusterRiskPct
+      };
+    }
 
     if (remainingAggregateBudgetUsd <= 0.0001) {
       return {
@@ -643,7 +673,9 @@ export class RealRiskGuard {
       remainingTotalBudgetUsd: Number(remainingTotalBudgetUsd.toFixed(4)),
       remainingAggregateBudgetUsd: Number(remainingAggregateBudgetUsd.toFixed(4)),
       perTradeRiskBudgetUsd: Number(perTradeRiskBudgetUsd.toFixed(4)),
-      estimatedRiskUsd
+      estimatedRiskUsd,
+      clusterRiskPct: concentration.clusterRiskPct,
+      maxClusterRiskPct: concentration.maxClusterRiskPct
     };
   }
 

@@ -2,6 +2,13 @@
 
 This document outlines the standard operating procedures for release packaging, operator attestation, and deploying the Quantitative Trading System into production environments.
 
+## Local State and Public Repositories
+
+- `database.json`, `settings.json`, `data/backups/`, trading archives, learning journals and dated evidence reports are runtime-only files and are excluded from Git.
+- Use `settings.example.json` as the sanitized configuration template. It keeps WEEX integration and REAL execution disabled by default.
+- Keep API credentials in the ignored `.env.local` credential store. Do not include it in source archives or commits.
+- Preview hosts are configured through `VITE_ALLOWED_HOSTS`; isolated preview state can be redirected with `PREVIEW_RUNTIME_DIR`.
+
 ---
 
 ## 1. Release Stages & Governance

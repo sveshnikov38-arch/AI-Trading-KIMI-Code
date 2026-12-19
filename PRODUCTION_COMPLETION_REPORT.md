@@ -1,5 +1,7 @@
 # PRODUCTION COMPLETION REPORT: P0 REMEDIATION & VERSION 13 STABILIZATION
 
+> **Historical report (2026-08-17).** Test counts and release claims below describe that earlier point in time, not the current repository state. Use the current test suite and release gates in `package.json` for up-to-date verification.
+
 **Date:** 2026-08-17  
 **Scope:** Elimination of all verified P0 defects, Control-Flow Hardening, Durability Guarantees, Lineage Traceability, and AST Verifier Alignment.  
 **Security Constraints:** `ENABLE_REAL_TRADING=false`, `OFFLINE_MODE=1`, `TEST_MODE=1`. Zero real exchange/CCXT network calls in tests.

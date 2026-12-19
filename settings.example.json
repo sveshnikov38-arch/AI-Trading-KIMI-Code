@@ -24,5 +24,7 @@
   "realMaxDrawdownPct": 3,
   "realPerTradeRiskPct": 0.75,
   "telegramSignalNotificationsEnabled": false,
-  "telegramSignalMinScore": 80
+  "telegramSignalMinScore": 80,
+  "minExpectedNetPnlPct": 0,
+  "realMaxClusterRiskPct": 1.5
 }

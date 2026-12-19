@@ -25,6 +25,8 @@ import { resolveEvidenceTrades } from './tradeArchive.ts';
 import { formatPricePrecision } from '../utils/pricePrecision.ts';
 import { EXIT_LOGIC_VERSION } from './exitPolicy.ts';
 import { computeSymbolMinNotionalUsd, hasOpenOrUnresolvedRealExposure } from './realRiskGuard.ts';
+import { getCostModel } from './costModel.ts';
+import { evaluateExpectedNetEntry } from './riskRewardGuard.ts';
 import {
   clearEarlyDecisionEpisode,
   createEarlyDecisionContext,
@@ -75,7 +77,7 @@ export interface AutoPilotEngineDependencies {
   getTickerTimestamp?: () => number | undefined;
   getBtcOhlcvTimestamp?: () => number | undefined;
   canOpenRealEntry?: (nowTs?: number) => { allowed: boolean; reason?: string };
-  sizeAndApproveRealTrade?: (params: { marginUsd: number; leverage: number; slDistFrac: number; openRealTrades: any[]; minNotionalUsd?: number; nowTs?: number }) => { approved: boolean; reason?: string; cappedMarginUsd: number; cappedNotionalUsd: number; maxNotionalUsd: number };
+  sizeAndApproveRealTrade?: (params: { marginUsd: number; leverage: number; slDistFrac: number; openRealTrades: any[]; minNotionalUsd?: number; nowTs?: number; side?: string; signalFamily?: string; maxClusterRiskPct?: number }) => { approved: boolean; reason?: string; cappedMarginUsd: number; cappedNotionalUsd: number; maxNotionalUsd: number };
   getAiGatewayHealth?: () => any;
   decisionStore?: AtomicStateStore;
   now?: () => number;
@@ -1309,6 +1311,29 @@ export async function runAutopilotAndVirtualTradeEntry(deps: AutoPilotEngineDepe
                     const validatedIntent = mainVirtualIntentResult.intent;
                     const executeVirtualEntryNow = async (entryPriceOverride?: number) => {
                         clearEarlyDecisionEpisode(deps.decisionStore, symbol, candidateSide, false);
+                        const expectedNet = evaluateExpectedNetEntry({
+                            side: candidateSide,
+                            entryPrice: entryPriceOverride ?? optimizedEntryPrice,
+                            takeProfit: syncedVirtualTp.takeProfit,
+                            leverage: adaptiveLeverageVirtual,
+                            costModel: getCostModel(globalSettings),
+                            minExpectedNetPct: (globalSettings as any).minExpectedNetPnlPct ?? 0
+                        });
+                        if (!expectedNet.approved) {
+                            await recordVirtualEarly('PRE_EXECUTION', expectedNet.reason || 'EXPECTED_NET_BELOW_COSTS', `Expected NET ${expectedNet.expectedNetPct}% does not cover round-trip costs ${expectedNet.roundTripCostPct}%`, {
+                                marketType: validatedIntent.marketType,
+                                price: entryPriceOverride ?? optimizedEntryPrice,
+                                amount: calculatedAmount,
+                                leverage: adaptiveLeverageVirtual,
+                                stopLoss: formatNumericPrice(structuralSlVirtual.stopLoss),
+                                takeProfit: syncedVirtualTp.takeProfit,
+                                tpStages: syncedVirtualTp.tpStages,
+                                gridOrders: virtualGridOrders,
+                                hunterEnvelope: mainVirtualHunterDecision,
+                                bearEnvelope: mainVirtualBearDecision
+                            });
+                            return;
+                        }
                         const autoEntryRes = await deps.executeMainVirtualAutoEntry({
                             symbol,
                             marketRegime,
@@ -1874,7 +1899,10 @@ export async function runAutopilotAndVirtualTradeEntry(deps: AutoPilotEngineDepe
                                     leverage: Math.max(5, adaptiveLeverageReal),
                                     slDistFrac: slPctVal,
                                     openRealTrades: openRealTradesNow,
-                                    minNotionalUsd: symbolMinNotionalUsd
+                                    minNotionalUsd: symbolMinNotionalUsd,
+                                    side: candidateSide,
+                                    signalFamily: currentSig?.patternName || currentSig?.matchedPattern || currentSig?.type,
+                                    maxClusterRiskPct: globalSettings.realMaxClusterRiskPct ?? 1.5
                                 });
                                 if (!sizingRes.approved) {
                                     try { recordFunnel('real_risk', sizingRes.reason || 'real_guard_rejected', symbol); } catch {}
@@ -2148,6 +2176,29 @@ export async function runAutopilotAndVirtualTradeEntry(deps: AutoPilotEngineDepe
                                 } else {
                                     const validatedRealIntent = mainRealIntentResult.intent;
                                     clearEarlyDecisionEpisode(deps.decisionStore, symbol, candidateSide, true);
+                                    const expectedNetReal = evaluateExpectedNetEntry({
+                                        side: candidateSide,
+                                        entryPrice: price,
+                                        takeProfit: syncedRealTp.takeProfit,
+                                        leverage: realLeverage,
+                                        costModel: getCostModel(globalSettings),
+                                        minExpectedNetPct: (globalSettings as any).minExpectedNetPnlPct ?? 0
+                                    });
+                                    if (!expectedNetReal.approved) {
+                                        await recordEarly('PRE_EXECUTION', expectedNetReal.reason || 'EXPECTED_NET_BELOW_COSTS', `Expected NET ${expectedNetReal.expectedNetPct}% does not cover round-trip costs ${expectedNetReal.roundTripCostPct}%`, {
+                                            marketType: validatedRealIntent.marketType,
+                                            price,
+                                            amount: step1Amount,
+                                            leverage: realLeverage,
+                                            stopLoss: formatNumericPrice(structuralSlReal.stopLoss),
+                                            takeProfit: syncedRealTp.takeProfit,
+                                            tpStages: syncedRealTp.tpStages,
+                                            gridOrders: realGridOrders,
+                                            hunterEnvelope: mainRealHunterDecision,
+                                            bearEnvelope: mainRealBearDecision
+                                        });
+                                        return;
+                                    }
                                     const realAutoEntryRes = await deps.executeMainRealAutoEntry({
                                         symbol,
                                         marketRegime,

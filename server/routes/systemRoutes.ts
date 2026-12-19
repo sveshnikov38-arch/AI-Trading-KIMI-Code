@@ -21,6 +21,7 @@ import { isKnowledgeRuleActive } from '../../src/lib/knowledgeRuleLifecycle.ts';
 import type { ExchangePingHealth } from '../services/exchangeExecutionService.ts';
 import type { HttpObservabilitySnapshot } from '../services/httpObservabilityService.ts';
 import { buildEcosystemConsistencyReport } from '../services/ecosystemConsistencyService.ts';
+import { buildCohortPerformanceReport } from '../services/cohortPerformanceAnalytics.ts';
 
 export function getNextGeminiQuotaResetUtc(nowMs: number = Date.now()): string {
   const fmt = new Intl.DateTimeFormat('en-US', {
@@ -237,6 +238,16 @@ export function createSystemRouter(ctx: SystemRouterContext): Router {
       };
 
       res.json({ success: true, audit });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // GET /api/analytics/cohort-performance (read-only cohort NET and cost-sensitivity analytics)
+  router.get('/analytics/cohort-performance', (req: Request, res: Response) => {
+    try {
+      const report = buildCohortPerformanceReport(ctx.getVirtualTrades());
+      res.json({ success: true, data: report });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message });
     }

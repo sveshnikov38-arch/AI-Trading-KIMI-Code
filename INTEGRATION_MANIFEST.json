@@ -42,6 +42,30 @@
     "exchangeCalls": false,
     "realOrders": false
   },
+  "cohortPerformanceAnalytics": {
+    "schemaVersion": 1,
+    "endpoint": "GET /api/analytics/cohort-performance",
+    "evidenceClass": "RECORDED_NET_AFTER_COSTS_ONLY",
+    "metrics": ["EXPECTANCY", "CI95", "PROFIT_FACTOR", "MAX_DRAWDOWN", "LOSING_STREAK", "TAIL_LOSS_95", "COST_SENSITIVITY"],
+    "missingNetPolicy": "EXCLUDED_NEVER_ZEROED",
+    "championChallenger": "PAIRED_CORRELATION_ID_COMPARISON_WITH_CI95_AND_N30",
+    "automaticActivation": false
+  },
+  "forwardEvaluation": {
+    "evaluatorVersion": "WEEX_CLOSED_OHLCV_FORWARD_V2",
+    "legacyVersionsAccepted": ["WEEX_CLOSED_OHLCV_FORWARD_V1"],
+    "gridDca": "SHARED_PRODUCTION_REPLAY_WEIGHTED_ENTRY",
+    "costScope": "MODELLED_FEES_SLIPPAGE_AND_DCA_FUNDING_NOT_MODELLED",
+    "strictNoPosition": "REJECTED_LIFECYCLE_WITH_NO_LINKED_TRADES_OR_BALANCE_MUTATION",
+    "realOrders": false
+  },
+  "entryRisk": {
+    "expectedNetGuard": "TP_MUST_COVER_ROUND_TRIP_COSTS",
+    "minExpectedNetPnlPct": 0,
+    "realMaxClusterRiskPct": 1.5,
+    "clusterScope": "SIGNAL_FAMILY_AND_SIDE",
+    "realOrders": false
+  },
   "agentRuleLearning": {
     "schemaVersion": 1,
     "evidenceClass": "NATURAL_STRICT_FORWARD_OOS_WITH_MODELLED_COUNTERFACTUALS",

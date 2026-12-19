@@ -142,6 +142,8 @@ export interface GlobalSettings {
   signalLabelerEnabled?: boolean;
   telegramSignalNotificationsEnabled?: boolean;
   telegramSignalMinScore?: number;
+  minExpectedNetPnlPct?: number;
+  realMaxClusterRiskPct?: number;
 }
 
 export function createDefaultGlobalSettings(instructions = DEFAULT_BASELINE_EXPERT_INSTRUCTIONS): GlobalSettings {
@@ -216,7 +218,9 @@ export function createDefaultGlobalSettings(instructions = DEFAULT_BASELINE_EXPE
     realPerTradeRiskPct: 0.75,
     evidenceRequiredExitLogicVersion: EXIT_LOGIC_VERSION,
     telegramSignalNotificationsEnabled: false,
-    telegramSignalMinScore: 80
+    telegramSignalMinScore: 80,
+    minExpectedNetPnlPct: 0,
+    realMaxClusterRiskPct: 1.5
   };
 }
 

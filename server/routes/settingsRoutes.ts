@@ -418,6 +418,14 @@ export function createSettingsRouter(ctx: SettingsRouterContext): Router {
       const value = Number(req.body.telegramSignalMinScore);
       if (Number.isFinite(value)) globalSettings.telegramSignalMinScore = Math.min(95, Math.max(50, value));
     }
+    if (req.body.minExpectedNetPnlPct !== undefined) {
+      const value = Number(req.body.minExpectedNetPnlPct);
+      if (Number.isFinite(value)) globalSettings.minExpectedNetPnlPct = Math.min(1000, Math.max(0, value));
+    }
+    if (req.body.realMaxClusterRiskPct !== undefined) {
+      const value = Number(req.body.realMaxClusterRiskPct);
+      if (Number.isFinite(value)) globalSettings.realMaxClusterRiskPct = Math.min(100, Math.max(0.1, value));
+    }
     if (req.body.disabledPatterns !== undefined && Array.isArray(req.body.disabledPatterns)) {
       const seenPatterns = new Set<string>();
       const cleanedPatterns: string[] = [];
