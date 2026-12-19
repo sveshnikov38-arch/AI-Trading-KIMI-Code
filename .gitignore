@@ -48,3 +48,4 @@ data/hunter-rule-learning.json
 data/bear-rule-learning.json
 data/virtual-rule-learning.json
 reports/evidence-*.json
+reports/weex_history_probe.json

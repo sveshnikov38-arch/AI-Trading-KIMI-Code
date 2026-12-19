@@ -9,7 +9,9 @@ const isKimiRuntime = Boolean(env.KIMI_WORKFLOW || env.KIMI_CHAT_ID || env.APP_I
 
 if (isKimiRuntime) {
   const namespace = String(env.APP_ID || 'preview').replace(/[^a-zA-Z0-9_-]/g, '_');
-  const runtimeDir = path.join(os.tmpdir(), `ai-trading-${namespace}`);
+  const runtimeDir = env.PREVIEW_RUNTIME_DIR
+    ? path.resolve(env.PREVIEW_RUNTIME_DIR)
+    : path.join(os.tmpdir(), `ai-trading-${namespace}`);
   fs.mkdirSync(runtimeDir, { recursive: true });
 
   for (const filename of ['settings.json', 'database.json']) {

@@ -59,7 +59,9 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       hmr: false,
-      allowedHosts: ['3000.proxy.internal', '.preview.kimi.place'],
+      allowedHosts: env.VITE_ALLOWED_HOSTS
+        ? env.VITE_ALLOWED_HOSTS.split(',').map(host => host.trim()).filter(Boolean)
+        : [],
       watch: {
         ignored: [
           '**/data/**',

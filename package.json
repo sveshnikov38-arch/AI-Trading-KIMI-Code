@@ -31,6 +31,7 @@
     "verify:wiring": "tsx scripts/verify-integration-wiring.ts",
     "verify:integration-wiring": "tsx scripts/verify-integration-wiring.ts",
     "verify:secrets": "tsx scripts/verify-secrets.ts",
+    "probe:weex-history": "tsx scripts/probeWeexHistory.ts",
     "seed:demo": "tsx scripts/seed-demo-data.ts",
     "migrate:trades": "tsx scripts/migrate-trade-audit-fields.ts",
     "package:release": "node scripts/create-release-candidate.mjs",
