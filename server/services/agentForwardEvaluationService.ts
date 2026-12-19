@@ -16,8 +16,10 @@ import { getUnifiedTradeClosePnl } from '../quant.ts';
 import { fetchGapCandles, type GapCandleResult } from './gapCandleFetcher.ts';
 import { inferTimeframeMs, toWeexUnifiedSymbol } from './signalOutcomeLabeler.ts';
 import { normalizeSymbol } from '../quant.ts';
+import { replayProductionTrade } from './productionTradeReplay.ts';
 
-export const AGENT_FORWARD_EVALUATOR_VERSION = 'WEEX_CLOSED_OHLCV_FORWARD_V1';
+export const AGENT_FORWARD_EVALUATOR_VERSION = 'WEEX_CLOSED_OHLCV_FORWARD_V2';
+export const AGENT_FORWARD_EVALUATOR_VERSION_LEGACY = 'WEEX_CLOSED_OHLCV_FORWARD_V1';
 export const AGENT_FORWARD_EVALUATION_INTERVAL_MS = 5 * 60 * 1000;
 export const AGENT_FORWARD_EVALUATION_MAX_BATCH = 4;
 export const AGENT_FORWARD_EVALUATION_MAX_ATTEMPTS = 3;
@@ -40,6 +42,7 @@ export interface AgentForwardEvaluationSeed {
   stopLoss?: number;
   takeProfit?: number;
   tpStages?: any[];
+  gridOrders?: any[];
   hasDca: boolean;
   nonAgentGateApproved: boolean;
   configVersion: string;
@@ -56,6 +59,7 @@ export interface ForwardPolicyOutcome {
   netPnlUsd: number;
   reasonCode: string;
   entryPrice?: number;
+  weightedEntryPrice?: number;
   closePrice?: number;
   closeTime?: number;
   grossPnlUsd?: number;
@@ -67,7 +71,7 @@ export interface ForwardPolicyOutcome {
 export interface AgentAblationOutcomeContainer {
   schemaVersion: 1;
   methodology: 'RECORDED_COUNTERFACTUAL_NET_AFTER_COSTS';
-  evaluatorVersion: typeof AGENT_FORWARD_EVALUATOR_VERSION;
+  evaluatorVersion: typeof AGENT_FORWARD_EVALUATOR_VERSION | typeof AGENT_FORWARD_EVALUATOR_VERSION_LEGACY;
   correlationId: string;
   seedFingerprint: string;
   configVersion: string;
@@ -75,7 +79,7 @@ export interface AgentAblationOutcomeContainer {
   exitLogicVersion: number;
   evaluatedAt: number;
   timeframe: string;
-  costScope: 'MODELLED_FEES_AND_SLIPPAGE_FUNDING_NOT_MODELLED';
+  costScope: 'MODELLED_FEES_AND_SLIPPAGE_FUNDING_NOT_MODELLED' | 'MODELLED_FEES_SLIPPAGE_AND_DCA_FUNDING_NOT_MODELLED';
   executionEffects: 'OBSERVATION_ONLY_NO_ORDERS_BALANCE_OR_TRADING_MUTATIONS';
   outcomes: Record<ForwardAblationPolicy, number>;
   details: Record<ForwardAblationPolicy, ForwardPolicyOutcome>;
@@ -143,7 +147,7 @@ const APPROXIMATIONS = [
   'Используются только закрытые WEEX OHLCV свечи строго после решения',
   'Внутри свечи применяется консервативная последовательность: adverse extreme, favorable extreme, close',
   'Если SL и TP находятся внутри одной свечи, adverse extreme обрабатывается первым',
-  'Funding и DCA не моделируются; записи с DCA помечаются UNSUPPORTED',
+  'Grid DCA моделируется через общий production replay с взвешенной ценой входа; funding не моделируется',
   'Counterfactual NET является модельной forward-оценкой, а не фактическим исполнением'
 ];
 
@@ -178,6 +182,16 @@ function sanitizeTpStages(stages: any[] | undefined): any[] {
       : 0.5,
     ...(stage?.executed === true ? { executed: true } : {})
   }));
+}
+
+function sanitizeGridOrders(orders: any[] | undefined): any[] {
+  return (Array.isArray(orders) ? orders : [])
+    .filter(order => finitePositive(order?.price) && finitePositive(order?.amount))
+    .map(order => ({
+      price: order.price,
+      amount: order.amount,
+      ...(order.executed === true ? { executed: true } : {})
+    }));
 }
 
 export function isValidForwardEvaluationSeed(seed: any): seed is AgentForwardEvaluationSeed {
@@ -280,6 +294,7 @@ export function buildForwardEvaluationSeed(
     ...(finitePositive(params.stopLoss) ? { stopLoss: params.stopLoss } : {}),
     ...(finitePositive(params.takeProfit) ? { takeProfit: params.takeProfit } : {}),
     tpStages,
+    gridOrders: sanitizeGridOrders(params.gridOrders),
     hasDca: Array.isArray(params.gridOrders) && params.gridOrders.length > 0,
     nonAgentGateApproved: params.nonAgentGateApproved === true,
     configVersion: getConfigVersion(settings),
@@ -381,6 +396,35 @@ export function simulateForwardPolicyOutcome(
   policy: ForwardAblationPolicy,
   prepared: PreparedForwardCandles
 ): ForwardPolicyOutcome {
+  if (seed.hasDca) {
+    const replay = replayProductionTrade(
+      { ...seed, signalPrice: seed.entryPrice },
+      prepared.candles,
+      seed.exitSettings,
+      {
+        decisionTime: seed.decisionTime,
+        execution: { orderType: 'MARKET', latencyMs: 0, fillRatio: 1 }
+      }
+    );
+    if (replay.status !== 'CLOSED' || !finitePositive(replay.closePrice) || !finitePositive(replay.closeTime)) {
+      throw new Error('DCA_FORWARD_REPLAY_FAILED');
+    }
+    return {
+      policy,
+      kind: 'SIMULATED_CLOSED_OHLCV',
+      netPnlUsd: round6(replay.netPnlUsd),
+      reasonCode: replay.events[replay.events.length - 1]?.reasonCode || 'FORWARD_HORIZON_MARK',
+      entryPrice: replay.entryPrice ?? seed.entryPrice,
+      ...(replay.weightedEntryPrice !== null ? { weightedEntryPrice: replay.weightedEntryPrice } : {}),
+      closePrice: replay.closePrice,
+      closeTime: replay.closeTime,
+      grossPnlUsd: round6(replay.grossPnlUsd),
+      feeUsd: round6(replay.feeUsd),
+      slippageUsd: round6(replay.slippageUsd),
+      eventCount: replay.events.length
+    };
+  }
+
   let currentAmount = seed.amount;
   let currentStopLoss = seed.stopLoss;
   let highestPrice = seed.entryPrice;
@@ -589,10 +633,8 @@ export class AgentForwardEvaluationService {
         }
         continue;
       }
-      const unsupported = seed.hasDca || bundle.forwardEvaluationStatus === 'UNSUPPORTED';
-      const unsupportedReason = seed.hasDca
-        ? 'DCA_FORWARD_MODEL_NOT_SUPPORTED'
-        : bundle.forwardEvaluationErrorCode;
+      const unsupported = bundle.forwardEvaluationStatus === 'UNSUPPORTED';
+      const unsupportedReason = bundle.forwardEvaluationErrorCode;
       const record: AgentForwardEvaluationRecord = {
         schemaVersion: 1,
         correlationId,
@@ -745,7 +787,9 @@ export class AgentForwardEvaluationService {
           exitLogicVersion: seed.exitLogicVersion,
           evaluatedAt: nowTs,
           timeframe: prepared.timeframe,
-          costScope: 'MODELLED_FEES_AND_SLIPPAGE_FUNDING_NOT_MODELLED',
+          costScope: seed.hasDca
+            ? 'MODELLED_FEES_SLIPPAGE_AND_DCA_FUNDING_NOT_MODELLED'
+            : 'MODELLED_FEES_AND_SLIPPAGE_FUNDING_NOT_MODELLED',
           executionEffects: 'OBSERVATION_ONLY_NO_ORDERS_BALANCE_OR_TRADING_MUTATIONS',
           outcomes,
           details,

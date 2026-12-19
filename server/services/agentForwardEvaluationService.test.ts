@@ -185,6 +185,34 @@ describe('agentForwardEvaluationService seed and simulation', () => {
     expect(base.entryPrice).toBe(100);
   });
 
+  it('models grid DCA through the shared production replay with a weighted entry', () => {
+    const seed = buildForwardEvaluationSeed({
+      correlationId: 'corr-dca', decisionTime: BASE, symbol: 'BTC/USDT', isReal: false,
+      marketType: 'FUTURES', side: 'LONG', entryPrice: 100, amount: 1, leverage: 1,
+      stopLoss: 90, takeProfit: 110, tpStages: [],
+      gridOrders: [{ price: 98, amount: 1 }],
+      nonAgentGateApproved: true, exitLogicVersion: 2
+    }, { maxLifetimeHours: 1, enableTrailingStop: false, enableStagnationTimeout: false });
+    expect(seed).not.toBeNull();
+    expect(seed?.hasDca).toBe(true);
+    expect(seed?.gridOrders).toEqual([{ price: 98, amount: 1 }]);
+
+    const candles = [
+      [BASE + MINUTE, 100, 100, 97, 99],
+      ...Array.from({ length: 58 }, (_, index) => [BASE + (index + 2) * MINUTE, 100, 110, 99, 110])
+    ];
+    const prepared = prepareForwardCandles(seed!, candles, '1m', BASE + HOUR + MINUTE, true);
+    const outcome = simulateForwardPolicyOutcome(seed!, 'WITHOUT_AGENTS', prepared!);
+
+    expect(outcome.kind).toBe('SIMULATED_CLOSED_OHLCV');
+    expect(outcome.entryPrice).toBe(100);
+    expect(outcome.weightedEntryPrice).toBeCloseTo(98.98989899, 6);
+    expect(outcome.closePrice).toBe(110);
+    expect(outcome.eventCount).toBeGreaterThanOrEqual(3);
+    expect(outcome.netPnlUsd).toBeGreaterThan(0);
+    expect(Number.isFinite(outcome.netPnlUsd)).toBe(true);
+  });
+
   it('rejects missing or gapped coverage instead of manufacturing a numeric result', () => {
     const seed = makeSeed();
     const gapped = flatCandles().filter((_, index) => index % 2 === 0);
@@ -256,9 +284,10 @@ describe('agentForwardEvaluationService durable observation-only evaluation', ()
     expect(tradingStore.getRevision()).toBe(revision);
   });
 
-  it('marks DCA unsupported without fetching candles or creating outcomes', async () => {
+  it('evaluates DCA records through the shared production replay', async () => {
     const seed = makeSeed({ dca: true });
     const bundle = makeBundle(seed);
+    bundle.forwardEvaluationStatus = 'PENDING';
     let fetches = 0;
     const service = new AgentForwardEvaluationService({
       journalStore: makeFileStore('journal.json'),
@@ -269,13 +298,11 @@ describe('agentForwardEvaluationService durable observation-only evaluation', ()
       }
     });
     const result = await service.runOnce([bundle], BASE + HOUR + MINUTE);
-    expect(result.skippedUnsupported).toBe(1);
-    expect(result.evaluated).toBe(0);
-    expect(fetches).toBe(0);
-    expect(service.getRecords()[0]).toMatchObject({
-      status: 'UNSUPPORTED', lastErrorCode: 'DCA_FORWARD_MODEL_NOT_SUPPORTED'
-    });
-    expect(service.getRecords()[0].agentAblationOutcomes).toBeUndefined();
+    expect(result.skippedUnsupported).toBe(0);
+    expect(result.completed).toBe(1);
+    expect(fetches).toBe(1);
+    expect(service.getRecords()[0]).toMatchObject({ status: 'COMPLETE' });
+    expect(service.getRecords()[0].agentAblationOutcomes).toBeDefined();
   });
 
   it('keeps completed evidence when the analytical mirror fails', async () => {

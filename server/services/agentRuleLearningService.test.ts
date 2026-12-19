@@ -298,6 +298,30 @@ describe('independent HUNTER and BEAR strict-forward rule learning', () => {
     expect(state.candidates).toEqual([]);
   });
 
+  it('allows strict no-position evidence when execution rejects an approved committee intent', () => {
+    const executionRejected = makeRecord(0, {
+      noPosition: true,
+      decisionSnapshot: {
+        verdict: 'REJECT',
+        committeeEnvelope: {
+          decisionId: 'committee-0', agentName: 'COMMITTEE', approved: true,
+          action: 'APPROVE', confidence: 88, status: 'OK', correlationId: 'corr-0',
+          agentDecisionIds: ['hunter-0', 'bear-0']
+        }
+      }
+    });
+    const { state, result } = learn('HUNTER', [executionRejected], undefined, {
+      nowTs: T0 + 100_000_000
+    });
+    expect(result.completeDecisions).toBe(1);
+    expect(result.observedStrictNoPosition).toBe(1);
+    expect(state.samples[0]).toMatchObject({
+      evaluationStatus: 'COMPLETE',
+      fullNetUsd: 0,
+      fullNetSource: 'STRICT_NO_POSITION_ZERO'
+    });
+  });
+
   it('blocks an executed/rejected conflict even when no trade list is supplied', () => {
     const conflicted = makeRecord(0, {
       noPosition: true,
@@ -346,6 +370,11 @@ describe('independent HUNTER and BEAR strict-forward rule learning', () => {
       status: 'SHADOW',
       affectsTradingDecisions: false
     });
+    expect(original.evidenceCorrelationIds).toHaveLength(30);
+    expect(current.championComparison).toBeDefined();
+    expect(current.championComparison?.status).toBe('INSUFFICIENT_DATA');
+    expect(current.championComparison?.pairedSamples).toBe(0);
+    expect(current.evidence.driftReviewRecommended).not.toBe(true);
   });
 
   it('exposes only a read-only status route with no activation mutation', () => {

@@ -5,6 +5,7 @@ import path from 'path';
 import { AtomicStateStore, resolveRuntimePaths } from '../atomicDbSaver.ts';
 import {
   AGENT_FORWARD_EVALUATOR_VERSION,
+  AGENT_FORWARD_EVALUATOR_VERSION_LEGACY,
   isValidForwardEvaluationSeed,
   type AgentForwardEvaluationRecord
 } from './agentForwardEvaluationService.ts';
@@ -13,6 +14,10 @@ import {
   buildAgentRuleExecutionContract,
   type AgentRuleExecutionContract
 } from './agentRuleExecutionContract.ts';
+import {
+  compareChampionChallenger,
+  type ChampionChallengerComparison
+} from './cohortPerformanceAnalytics.ts';
 
 export const AGENT_RULE_LEARNING_SCHEMA_VERSION = 1 as const;
 export const AGENT_RULE_MIN_STRICT_OOS_SAMPLES = 30;
@@ -70,6 +75,8 @@ export interface AgentRuleCandidate {
   affectsTradingDecisions: false;
   executionContract: AgentRuleExecutionContract;
   evidenceSignature: string;
+  evidenceCorrelationIds?: string[];
+  championComparison?: ChampionChallengerComparison;
   evidence: {
     cohortKey: string;
     agent: LearningAgent;
@@ -93,6 +100,8 @@ export interface AgentRuleCandidate {
     isStrictIndependentOos: true;
     counterfactualExecution: 'RECORDED_MODELLED_FORWARD_OUTCOMES_NOT_ACTUAL_EXECUTION';
     causalClaim: 'NOT_ESTABLISHED_BY_OBSERVATIONAL_ABLATION';
+    championComparison?: ChampionChallengerComparison;
+    driftReviewRecommended?: boolean;
     activation: 'MANUAL_ONLY';
     affectsTradingDecisions: false;
   };
@@ -136,6 +145,14 @@ export interface AgentRuleLearningOptions {
 }
 
 const OUTCOME_POLICIES = ['WITHOUT_HUNTER', 'WITHOUT_BEAR', 'WITHOUT_AGENTS'] as const;
+const ACCEPTED_EVALUATOR_VERSIONS = new Set([
+  AGENT_FORWARD_EVALUATOR_VERSION,
+  AGENT_FORWARD_EVALUATOR_VERSION_LEGACY
+]);
+const ACCEPTED_COST_SCOPES = new Set([
+  'MODELLED_FEES_AND_SLIPPAGE_FUNDING_NOT_MODELLED',
+  'MODELLED_FEES_SLIPPAGE_AND_DCA_FUNDING_NOT_MODELLED'
+]);
 
 function finite(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
@@ -285,14 +302,14 @@ function hasCompleteStrictAblation(record: AgentForwardEvaluationRecord): boolea
     || !outcomes
     || outcomes.schemaVersion !== 1
     || outcomes.methodology !== 'RECORDED_COUNTERFACTUAL_NET_AFTER_COSTS'
-    || outcomes.evaluatorVersion !== AGENT_FORWARD_EVALUATOR_VERSION
+    || !ACCEPTED_EVALUATOR_VERSIONS.has(outcomes.evaluatorVersion)
     || outcomes.correlationId !== record.correlationId
     || outcomes.seedFingerprint !== seed.seedFingerprint
     || outcomes.configVersion !== seed.configVersion
     || positiveVersion(outcomes.costModelVersion) !== seed.costModelVersion
     || positiveVersion(outcomes.exitLogicVersion) !== seed.exitLogicVersion
     || outcomes.executionEffects !== 'OBSERVATION_ONLY_NO_ORDERS_BALANCE_OR_TRADING_MUTATIONS'
-    || outcomes.costScope !== 'MODELLED_FEES_AND_SLIPPAGE_FUNDING_NOT_MODELLED'
+    || !ACCEPTED_COST_SCOPES.has(outcomes.costScope)
     || !['1m', '5m', '15m'].includes(outcomes.timeframe)
     || !Array.isArray(outcomes.approximations)
     || outcomes.approximations.length === 0
@@ -356,6 +373,17 @@ export function resolveAuthoritativeFullNet(
     || (finalTradeId && trade.id === finalTradeId)
     || (proposedTradeId && trade.id === proposedTradeId)
   ));
+  const lifecycle = String(snapshot.lifecycleStatus || '').toUpperCase();
+  const intentStatus = String(snapshot.tradeIntent?.status || '').toUpperCase();
+  const hasStrictNoPositionProof = snapshot.executionEffects === 'NONE_NO_POSITION_NO_ORDERS_NO_BALANCE_MUTATION'
+    && !finalTradeId
+    && linkedTrades.length === 0
+    && ['REJECTED', 'NO_TRADE'].includes(lifecycle)
+    && !['PENDING_OPEN', 'OPEN', 'OPEN_UNKNOWN', 'CLOSED'].includes(intentStatus);
+  if (hasStrictNoPositionProof) {
+    return { kind: 'NO_POSITION', netUsd: 0, source: 'STRICT_NO_POSITION_ZERO' };
+  }
+
   const approved = snapshot.verdict === 'APPROVE'
     && committee?.approved === true
     && committee?.action === 'APPROVE';
@@ -395,8 +423,6 @@ export function resolveAuthoritativeFullNet(
     && snapshot.verdict !== 'APPROVE'
     && committee?.approved === false
     && committee?.action !== 'APPROVE';
-  const lifecycle = String(snapshot.lifecycleStatus || '').toUpperCase();
-  const intentStatus = String(snapshot.tradeIntent?.status || '').toUpperCase();
   if (
     !rejected
     || snapshot.executionEffects !== 'NONE_NO_POSITION_NO_ORDERS_NO_BALANCE_MUTATION'
@@ -509,6 +535,17 @@ function buildCandidate(
   const directionText = direction === 'POSITIVE_CONTRIBUTION'
     ? 'положительный парный вклад агента'
     : 'отрицательный парный вклад агента; требуется ручной пересмотр';
+  const evidenceCorrelationIds = samples.map(sample => sample.correlationId);
+  const previousEvidenceIds = new Set(previous?.evidenceCorrelationIds || []);
+  const championSamples = previousEvidenceIds.size > 0
+    ? samples.filter(sample => previousEvidenceIds.has(sample.correlationId))
+    : [];
+  const challengerSamples = previousEvidenceIds.size > 0
+    ? samples.filter(sample => !previousEvidenceIds.has(sample.correlationId))
+    : [];
+  const championComparison = previousEvidenceIds.size > 0
+    ? compareChampionChallenger(championSamples, challengerSamples)
+    : undefined;
   const text = `[${agent} | STRICT FORWARD OOS | SHADOW] ${first.symbol} ${first.side} ${first.signalFamily} ${first.marketRegime}: ${directionText}. Не активировано и не влияет на торговые решения.`;
   const candidate: AgentRuleCandidate = {
     id,
@@ -545,6 +582,8 @@ function buildCandidate(
       direction
     }),
     evidenceSignature,
+    evidenceCorrelationIds,
+    ...(championComparison ? { championComparison } : {}),
     evidence: {
       cohortKey: key,
       agent,
@@ -568,6 +607,8 @@ function buildCandidate(
       isStrictIndependentOos: true,
       counterfactualExecution: 'RECORDED_MODELLED_FORWARD_OUTCOMES_NOT_ACTUAL_EXECUTION',
       causalClaim: 'NOT_ESTABLISHED_BY_OBSERVATIONAL_ABLATION',
+      ...(championComparison ? { championComparison } : {}),
+      ...(championComparison?.status === 'CHALLENGER_REJECTED' ? { driftReviewRecommended: true } : {}),
       activation: 'MANUAL_ONLY',
       affectsTradingDecisions: false
     }

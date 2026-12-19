@@ -7,8 +7,18 @@ import {
 import type { AgentDecisionEnvelope } from './agentEngine.ts';
 import {
   AGENT_FORWARD_EVALUATOR_VERSION,
+  AGENT_FORWARD_EVALUATOR_VERSION_LEGACY,
   isValidForwardEvaluationSeed
 } from './agentForwardEvaluationService.ts';
+
+const ACCEPTED_EVALUATOR_VERSIONS = new Set([
+  AGENT_FORWARD_EVALUATOR_VERSION,
+  AGENT_FORWARD_EVALUATOR_VERSION_LEGACY
+]);
+const ACCEPTED_COST_SCOPES = new Set([
+  'MODELLED_FEES_AND_SLIPPAGE_FUNDING_NOT_MODELLED',
+  'MODELLED_FEES_SLIPPAGE_AND_DCA_FUNDING_NOT_MODELLED'
+]);
 
 export type AgentAblationPolicy =
   | 'FULL_COMMITTEE'
@@ -285,14 +295,14 @@ function hasStrictForwardEvidence(
     || !container
     || container.schemaVersion !== 1
     || container.methodology !== 'RECORDED_COUNTERFACTUAL_NET_AFTER_COSTS'
-    || container.evaluatorVersion !== AGENT_FORWARD_EVALUATOR_VERSION
+    || !ACCEPTED_EVALUATOR_VERSIONS.has(container.evaluatorVersion)
     || container.correlationId !== bundle.correlationId
     || container.seedFingerprint !== seed.seedFingerprint
     || container.configVersion !== expected.configVersion
     || positiveVersion(container.costModelVersion) !== expected.costModelVersion
     || positiveVersion(container.exitLogicVersion) !== expected.exitLogicVersion
     || container.executionEffects !== 'OBSERVATION_ONLY_NO_ORDERS_BALANCE_OR_TRADING_MUTATIONS'
-    || container.costScope !== 'MODELLED_FEES_AND_SLIPPAGE_FUNDING_NOT_MODELLED'
+    || !ACCEPTED_COST_SCOPES.has(container.costScope)
     || !['1m', '5m', '15m'].includes(container.timeframe)
     || !Array.isArray(container.approximations)
     || container.approximations.length === 0
