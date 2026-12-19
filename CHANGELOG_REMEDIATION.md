@@ -25,7 +25,7 @@
 - Restored offline WEEX history verification through `npm run probe:weex-history`.
 - Forward evaluator V2 shares `productionTradeReplay.ts` with the production-path backtest. Grid DCA now uses weighted entry prices and canonical NET/exit logic. Legacy V1 outcomes remain valid.
 - Strict no-position evidence now covers execution rejection after committee approval only when lifecycle is REJECTED/NO_TRADE and no linked trades, orders or balance mutations exist.
-- Added cohort analytics at `GET /api/analytics/cohort-performance`: NET expectancy, CI95, Profit Factor, drawdown, losing streak, tail loss and cost sensitivity. Missing NET is excluded rather than zeroed.
-- Added paired Champion–Challenger comparison with correlation IDs, N>=30 and CI95. Candidate journals retain evidence correlation IDs and mark drift review recommendations without automatic activation.
+- Added cohort analytics at `GET /api/analytics/cohort-performance`: NET expectancy, CI95, Profit Factor, drawdown, losing streak, tail loss and cost sensitivity. Schema V2 includes CLOSED trades only, separates PAPER/REAL cohorts and excludes missing NET rather than zeroing it.
+- Added paired Champion–Challenger comparison of WITHOUT_OWN_AGENT versus FULL_COMMITTEE outcomes for the same correlation IDs, with N>=30 and CI95. Candidate journals retain evidence correlation IDs and mark drift review recommendations without automatic activation.
 - Added expected-NET entry checks: take profit must exceed round-trip costs. Added REAL cluster concentration limits for the same signal family and side (`realMaxClusterRiskPct`, default 1.5%).
 - Added `riskRewardGuard.test.ts`, `cohortPerformanceAnalytics.test.ts` and regression scenarios for DCA replay, execution-rejected no-position evidence and REAL concentration.

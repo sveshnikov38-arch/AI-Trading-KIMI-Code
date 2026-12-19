@@ -101,6 +101,7 @@ export interface AgentRuleCandidate {
     counterfactualExecution: 'RECORDED_MODELLED_FORWARD_OUTCOMES_NOT_ACTUAL_EXECUTION';
     causalClaim: 'NOT_ESTABLISHED_BY_OBSERVATIONAL_ABLATION';
     championComparison?: ChampionChallengerComparison;
+    championChallengerBasis?: 'WITHOUT_OWN_AGENT_VS_FULL_COMMITTEE_PAIRED_BY_CORRELATION_ID';
     driftReviewRecommended?: boolean;
     activation: 'MANUAL_ONLY';
     affectsTradingDecisions: false;
@@ -536,16 +537,9 @@ function buildCandidate(
     ? 'положительный парный вклад агента'
     : 'отрицательный парный вклад агента; требуется ручной пересмотр';
   const evidenceCorrelationIds = samples.map(sample => sample.correlationId);
-  const previousEvidenceIds = new Set(previous?.evidenceCorrelationIds || []);
-  const championSamples = previousEvidenceIds.size > 0
-    ? samples.filter(sample => previousEvidenceIds.has(sample.correlationId))
-    : [];
-  const challengerSamples = previousEvidenceIds.size > 0
-    ? samples.filter(sample => !previousEvidenceIds.has(sample.correlationId))
-    : [];
-  const championComparison = previousEvidenceIds.size > 0
-    ? compareChampionChallenger(championSamples, challengerSamples)
-    : undefined;
+  const championSamples = samples.map(sample => ({ ...sample, pnl: sample.withoutAgentNetUsd }));
+  const challengerSamples = samples.map(sample => ({ ...sample, pnl: sample.fullNetUsd }));
+  const championComparison = compareChampionChallenger(championSamples, challengerSamples);
   const text = `[${agent} | STRICT FORWARD OOS | SHADOW] ${first.symbol} ${first.side} ${first.signalFamily} ${first.marketRegime}: ${directionText}. Не активировано и не влияет на торговые решения.`;
   const candidate: AgentRuleCandidate = {
     id,
@@ -607,8 +601,9 @@ function buildCandidate(
       isStrictIndependentOos: true,
       counterfactualExecution: 'RECORDED_MODELLED_FORWARD_OUTCOMES_NOT_ACTUAL_EXECUTION',
       causalClaim: 'NOT_ESTABLISHED_BY_OBSERVATIONAL_ABLATION',
-      ...(championComparison ? { championComparison } : {}),
-      ...(championComparison?.status === 'CHALLENGER_REJECTED' ? { driftReviewRecommended: true } : {}),
+      championComparison,
+      championChallengerBasis: 'WITHOUT_OWN_AGENT_VS_FULL_COMMITTEE_PAIRED_BY_CORRELATION_ID',
+      ...(championComparison.status === 'CHALLENGER_REJECTED' ? { driftReviewRecommended: true } : {}),
       activation: 'MANUAL_ONLY',
       affectsTradingDecisions: false
     }

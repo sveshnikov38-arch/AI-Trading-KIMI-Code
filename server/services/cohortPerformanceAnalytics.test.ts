@@ -9,6 +9,10 @@ import {
 function sample(index: number, pnl: number): CohortTradeSample {
   return {
     correlationId: `corr-${index}`,
+    status: 'CLOSED',
+    dataOrigin: 'PAPER',
+    isReal: false,
+    isPaper: true,
     symbol: 'BTC/USDT',
     side: 'LONG',
     signalFamily: 'SAR REVERSAL',
@@ -38,8 +42,10 @@ describe('cohortPerformanceAnalytics', () => {
 
     const report = buildCohortPerformanceReport([
       sample(1, 5),
-      { correlationId: 'missing', pnl: undefined }
+      { correlationId: 'missing', status: 'CLOSED', dataOrigin: 'PAPER', pnl: undefined }
     ]);
+    expect(report.schemaVersion).toBe(2);
+    expect(report.excludedNotClosed).toBe(0);
     expect(report.excludedMissingNet).toBe(1);
     expect(report.groups).toHaveLength(1);
   });
@@ -68,5 +74,21 @@ describe('cohortPerformanceAnalytics', () => {
     const comparison = compareChampionChallenger(champion, challenger);
     expect(comparison.pairedSamples).toBe(1);
     expect(comparison.status).toBe('INSUFFICIENT_DATA');
+  });
+
+  it('excludes unresolved trades and separates PAPER from REAL even with numeric PnL', () => {
+    const report = buildCohortPerformanceReport([
+      sample(1, 5),
+      { ...sample(2, 100), status: 'OPEN' },
+      { ...sample(3, -100), status: 'OPEN_UNKNOWN' },
+      { ...sample(4, 7), isReal: true, isPaper: false, dataOrigin: 'LIVE' }
+    ]);
+
+    expect(report.excludedNotClosed).toBe(2);
+    expect(report.excludedMissingNet).toBe(0);
+    expect(report.groups).toHaveLength(2);
+    expect(report.groups.find(group => group.market === 'PAPER')).toMatchObject({ sampleSize: 1, netPnlUsd: 5 });
+    expect(report.groups.find(group => group.market === 'REAL')).toMatchObject({ sampleSize: 1, netPnlUsd: 7 });
+    expect(report.groups.every(group => group.key.startsWith(`${group.market}|`))).toBe(true);
   });
 });

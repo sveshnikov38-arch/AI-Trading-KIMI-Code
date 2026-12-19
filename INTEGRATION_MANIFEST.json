@@ -43,10 +43,12 @@
     "realOrders": false
   },
   "cohortPerformanceAnalytics": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "endpoint": "GET /api/analytics/cohort-performance",
-    "evidenceClass": "RECORDED_NET_AFTER_COSTS_ONLY",
+    "evidenceClass": "CLOSED_TRADE_RECORDED_NET_AFTER_COSTS_ONLY",
     "metrics": ["EXPECTANCY", "CI95", "PROFIT_FACTOR", "MAX_DRAWDOWN", "LOSING_STREAK", "TAIL_LOSS_95", "COST_SENSITIVITY"],
+    "closedOnly": true,
+    "paperRealCohortsSeparated": true,
     "missingNetPolicy": "EXCLUDED_NEVER_ZEROED",
     "championChallenger": "PAIRED_CORRELATION_ID_COMPARISON_WITH_CI95_AND_N30",
     "automaticActivation": false
@@ -75,6 +77,7 @@
     "minimumSamples": 30,
     "requiredCoveragePct": 100,
     "ci95MustExcludeZero": true,
+    "championChallengerBasis": "WITHOUT_OWN_AGENT_VS_FULL_COMMITTEE_PAIRED_BY_CORRELATION_ID",
     "independentJournals": {
       "HUNTER": "data/hunter-rule-learning.json",
       "BEAR": "data/bear-rule-learning.json"

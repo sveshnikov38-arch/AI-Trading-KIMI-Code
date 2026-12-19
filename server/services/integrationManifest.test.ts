@@ -60,6 +60,7 @@ describe('integration manifest and documented production defaults', () => {
       minimumSamples: 30,
       requiredCoveragePct: 100,
       ci95MustExcludeZero: true,
+      championChallengerBasis: 'WITHOUT_OWN_AGENT_VS_FULL_COMMITTEE_PAIRED_BY_CORRELATION_ID',
       statusEndpoint: '/api/agent-rule-learning/status',
       automaticActivation: false,
       candidateAffectsTradingDecisions: false,
@@ -128,5 +129,14 @@ describe('integration manifest and documented production defaults', () => {
     expect(defaults.realMaxDrawdownPct).toBe(3);
     expect(defaults.realPerTradeRiskPct).toBe(0.75);
     expect(defaults.tradingMode).toBe('virtual');
+    const manifest = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'INTEGRATION_MANIFEST.json'), 'utf8')
+    );
+    expect(manifest.cohortPerformanceAnalytics).toMatchObject({
+      schemaVersion: 2,
+      evidenceClass: 'CLOSED_TRADE_RECORDED_NET_AFTER_COSTS_ONLY',
+      closedOnly: true,
+      paperRealCohortsSeparated: true
+    });
   });
 });

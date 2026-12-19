@@ -236,8 +236,29 @@ describe('independent HUNTER and BEAR strict-forward rule learning', () => {
       agentContributionDeltaExpectancyUsd: 1
     });
     expect(hunter.state.candidates[0].evidence.agentContributionDeltaCI95.low).toBeGreaterThan(0);
+    expect(hunter.state.candidates[0].championComparison).toMatchObject({
+      status: 'CHALLENGER_SUPPORTED',
+      pairedSamples: 30,
+      deltaExpectancyUsd: 1
+    });
+    expect(hunter.state.candidates[0].evidence.championChallengerBasis).toBe('WITHOUT_OWN_AGENT_VS_FULL_COMMITTEE_PAIRED_BY_CORRELATION_ID');
     expect(bear.state.candidates[0].evidence.agentContributionDeltaExpectancyUsd).toBe(1.5);
     expect(hunter.state.candidates[0].ruleFamilyId).not.toBe(bear.state.candidates[0].ruleFamilyId);
+  });
+
+  it('rejects a harmful challenger on paired FULL versus WITHOUT_AGENT evidence', () => {
+    const { state } = learn('HUNTER', records(30, {
+      numericOutcomes: { WITHOUT_HUNTER: 3 }
+    }), undefined, { nowTs: T0 + 100_000_000, bootstrapIterations: 50 });
+
+    expect(state.candidates).toHaveLength(1);
+    expect(state.candidates[0].championComparison).toMatchObject({
+      status: 'CHALLENGER_REJECTED',
+      pairedSamples: 30,
+      deltaExpectancyUsd: -1
+    });
+    expect(state.candidates[0].evidence.driftReviewRecommended).toBe(true);
+    expect(state.candidates[0]).toMatchObject({ activation: 'MANUAL_ONLY', affectsTradingDecisions: false });
   });
 
   it('blocks the whole group when strict-forward coverage is below 100%', () => {
@@ -372,8 +393,9 @@ describe('independent HUNTER and BEAR strict-forward rule learning', () => {
     });
     expect(original.evidenceCorrelationIds).toHaveLength(30);
     expect(current.championComparison).toBeDefined();
-    expect(current.championComparison?.status).toBe('INSUFFICIENT_DATA');
-    expect(current.championComparison?.pairedSamples).toBe(0);
+    expect(current.championComparison?.status).toBe('CHALLENGER_SUPPORTED');
+    expect(current.championComparison?.pairedSamples).toBe(31);
+    expect(current.championComparison?.deltaExpectancyUsd).toBe(1);
     expect(current.evidence.driftReviewRecommended).not.toBe(true);
   });
 

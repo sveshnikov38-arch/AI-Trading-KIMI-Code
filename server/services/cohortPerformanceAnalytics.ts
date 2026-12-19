@@ -1,7 +1,14 @@
 import { bootstrapMeanCI95, type MeanConfidenceInterval } from './strategyValidationAnalytics.ts';
 
+export type CohortMarket = 'PAPER' | 'REAL';
+
 export interface CohortTradeSample {
   correlationId?: string;
+  status?: string;
+  dataOrigin?: string;
+  isReal?: boolean;
+  isPaper?: boolean;
+  market?: CohortMarket;
   symbol?: string;
   side?: string;
   signalFamily?: string;
@@ -35,6 +42,7 @@ export interface CohortMetrics {
 
 export interface CohortPerformanceGroup extends CohortMetrics {
   key: string;
+  market: CohortMarket;
 }
 
 function finite(value: unknown): value is number {
@@ -127,19 +135,34 @@ export function buildCohortMetrics(samples: CohortTradeSample[]): CohortMetrics 
   };
 }
 
+function resolveCohortMarket(trade: CohortTradeSample): CohortMarket {
+  const origin = String(trade.dataOrigin || '').toUpperCase();
+  return trade.isReal === true || trade.market === 'REAL' || origin === 'LIVE' || origin === 'REAL'
+    ? 'REAL'
+    : 'PAPER';
+}
+
 export function buildCohortPerformanceReport(trades: CohortTradeSample[]): {
-  schemaVersion: 1;
+  schemaVersion: 2;
   groups: CohortPerformanceGroup[];
+  excludedNotClosed: number;
   excludedMissingNet: number;
 } {
-  const groups = new Map<string, CohortTradeSample[]>();
+  const groups = new Map<string, { market: CohortMarket; samples: CohortTradeSample[] }>();
+  let excludedNotClosed = 0;
   let excludedMissingNet = 0;
   for (const trade of Array.isArray(trades) ? trades : []) {
+    if (String(trade?.status || '').toUpperCase() !== 'CLOSED') {
+      excludedNotClosed++;
+      continue;
+    }
     if (!finite(trade?.pnl)) {
       excludedMissingNet++;
       continue;
     }
+    const market = resolveCohortMarket(trade);
     const key = [
+      market,
       trade.configVersion || 'UNVERSIONED',
       `cost:${trade.costModelVersion ?? 'UNKNOWN'}`,
       `exit:${trade.exitLogicVersion ?? 'UNKNOWN'}`,
@@ -148,15 +171,16 @@ export function buildCohortPerformanceReport(trades: CohortTradeSample[]): {
       trade.signalFamily || trade.matchedPattern || 'UNKNOWN',
       trade.marketRegime || 'UNKNOWN'
     ].join('|');
-    const group = groups.get(key) || [];
-    group.push(trade);
+    const group = groups.get(key) || { market, samples: [] };
+    group.samples.push(trade);
     groups.set(key, group);
   }
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     groups: [...groups.entries()]
-      .map(([key, samples]) => ({ key, ...buildCohortMetrics(samples) }))
+      .map(([key, group]) => ({ key, market: group.market, ...buildCohortMetrics(group.samples) }))
       .sort((a, b) => a.expectancyUsd - b.expectancyUsd || a.key.localeCompare(b.key)),
+    excludedNotClosed,
     excludedMissingNet
   };
 }
