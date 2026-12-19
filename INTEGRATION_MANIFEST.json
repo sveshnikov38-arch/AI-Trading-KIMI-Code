@@ -1,0 +1,157 @@
+{
+  "systemName": "Crypto AI Agent Quantitative Trading Terminal",
+  "version": "2.1.0",
+  "canonicalStrategy": {
+    "id": "CANONICAL_QUANT_SCALP_V2",
+    "version": "2.1.0",
+    "failClosed": true,
+    "minSymmetricConfidence": {
+      "LONG": 65,
+      "SHORT": 65
+    },
+    "maxSpreadAllowedPct": 0.8,
+    "minVolume24hUsd": 50000
+  },
+  "exitPolicy": {
+    "minNormalAutoCloseNetPnlPct": 6.0,
+    "minPttpActivationNetPnlPct": 12.0,
+    "minPttpPeakNetPnlPct": 18.0,
+    "pttpTrailingDropPct": 35.0,
+    "emergencyHardStopNetPnlPct": -18.0
+  },
+  "databasePersistence": {
+    "atomicStoreEnabled": true,
+    "targetPath": "database.json",
+    "backupCount": 5,
+    "autoRecoveryEnabled": true
+  },
+  "securityGuard": {
+    "realTradingGuardVar": "ENABLE_REAL_TRADING",
+    "defaultRealTradingState": false,
+    "authModesSupported": ["SESSION", "API_KEY"],
+    "developmentOnlyAuthMode": "DISABLED",
+    "productionDisabledAuthForbidden": true,
+    "systemStatusEndpoint": "/api/system/status"
+  },
+  "productionPathBacktest": {
+    "methodology": "WEEX_PRODUCTION_PATH_BACKTEST_V1",
+    "costScope": "MODELLED_FEES_SLIPPAGE_LATENCY_PARTIAL_FILLS_FUNDING_AND_DCA",
+    "endpoint": "/api/backtest/production-path",
+    "evidenceClass": "HISTORICAL_MODELLED_BACKTEST_NOT_NATURAL_FORWARD_OOS",
+    "isolatedTemporaryPaperStore": true,
+    "exchangeCalls": false,
+    "realOrders": false
+  },
+  "agentRuleLearning": {
+    "schemaVersion": 1,
+    "evidenceClass": "NATURAL_STRICT_FORWARD_OOS_WITH_MODELLED_COUNTERFACTUALS",
+    "counterfactualPolicies": ["WITHOUT_HUNTER", "WITHOUT_BEAR", "WITHOUT_AGENTS"],
+    "fullCommitteeNet": "AUTHORITATIVE_CLOSED_TRADE_OR_STRICT_NO_POSITION_ONLY",
+    "missingFullNetPolicy": "NEVER_ZEROED_EXCEPT_STRICT_NO_POSITION",
+    "minimumSamples": 30,
+    "requiredCoveragePct": 100,
+    "ci95MustExcludeZero": true,
+    "independentJournals": {
+      "HUNTER": "data/hunter-rule-learning.json",
+      "BEAR": "data/bear-rule-learning.json"
+    },
+    "statusEndpoint": "/api/agent-rule-learning/status",
+    "automaticActivation": false,
+    "candidateAffectsTradingDecisions": false,
+    "automaticKnowledgeBaseInjection": false,
+    "knowledgeBaseInjection": "MANUAL_ACTIVATION_ONLY",
+    "realOrders": false
+  },
+  "agentGovernance": {
+    "schemaVersion": 1,
+    "coordinator": "ARCHIVIST",
+    "canonicalAgents": [
+      "SCOUT",
+      "HUNTER",
+      "BULL_ANALYST",
+      "BEAR",
+      "RISK_MANAGER",
+      "POSITION_MANAGER",
+      "ARCHIVIST",
+      "RETROSPECTIVE",
+      "COMMITTEE"
+    ],
+    "soleFinalEntryArbiter": "COMMITTEE",
+    "independentEntryVoters": ["HUNTER", "BEAR"],
+    "observationalForwardAgents": [
+      "SCOUT",
+      "BULL_ANALYST",
+      "RISK_MANAGER",
+      "POSITION_MANAGER",
+      "ARCHIVIST",
+      "RETROSPECTIVE",
+      "COMMITTEE"
+    ],
+    "lifecycleAuditAgents": ["ARCHIVIST", "RETROSPECTIVE"],
+    "technicalRuntimeRoles": ["SYSTEM_FALLBACK"],
+    "technicalRuntimeRolesTrainable": false,
+    "generalRulesAvailableToEveryRole": true,
+    "ruleSet": {
+      "schemaVersion": 1,
+      "hash": "SHA256_CANONICAL_EXECUTABLE_CONTENT_MATCHED_RULES_AND_COHORT",
+      "versionFormat": "v1-<first-16-hash-characters>",
+      "includesExecutionContract": true,
+      "bindingMode": "OBSERVATION_ONLY",
+      "activation": "MANUAL_ONLY"
+    },
+    "executionContract": {
+      "version": 1,
+      "requiredForNewCandidateActivation": true,
+      "matchFailurePolicy": "NO_MATCH_FAIL_CLOSED_NEVER_LEGACY_FALLBACK",
+      "scope": ["symbol", "side", "signalFamily", "marketRegime", "market", "marketType", "timeframe"],
+      "actions": ["SCORE_BONUS", "SCORE_PENALTY"],
+      "points": 1,
+      "blockVetoOrAdditionalArbiterVote": false,
+      "stopLossDcaOrHardRiskMutation": false,
+      "paperRealCohortsSeparated": true,
+      "passiveObservationsExecutable": false
+    },
+    "lifecycleStatuses": ["CANDIDATE", "SHADOW", "ACTIVE", "REJECTED", "SUPERSEDED", "ARCHIVED"],
+    "proposalActions": ["KEEP", "RETEST", "PROPOSE_ARCHIVE", "PROPOSE_UNARCHIVE", "PROPOSE_SUPERSEDE", "INSUFFICIENT_DATA"],
+    "proposalStatuses": ["PENDING_MANUAL_REVIEW", "APPLIED", "REJECTED", "ROLLED_BACK"],
+    "proposalOnlyWorkers": true,
+    "automaticMutation": false,
+    "automaticActivation": false,
+    "manualConfirmationRequired": true,
+    "manualActorRequired": true,
+    "minimumSamples": 30,
+    "requiredCoveragePct": 100,
+    "ci95MustExcludeZero": true,
+    "insufficientDataCanBeApplied": false,
+    "automatedUnarchiveDestination": "RETEST_SHADOW",
+    "hardRiskAndDcaInvariantsProtected": true,
+    "rollbackPreservesUnrelatedLaterRules": true,
+    "durableState": "data/knowledge-governance.json",
+    "endpoints": {
+      "status": "GET /api/agent-governance/status",
+      "agentDetails": "GET /api/agent-governance/agents/:agentId",
+      "proposals": "GET /api/agent-governance/proposals",
+      "applyProposal": "POST /api/agent-governance/proposals/:proposalId/apply",
+      "rejectProposal": "POST /api/agent-governance/proposals/:proposalId/reject",
+      "rollbackProposal": "POST /api/agent-governance/proposals/:proposalId/rollback",
+      "activateCandidate": "POST /api/agent-governance/agents/:agentId/candidates/:ruleId/activate",
+      "rollbackActivation": "POST /api/agent-governance/activations/:activationId/rollback"
+    },
+    "ui": "AnalyticsTab > AgentGovernancePanel",
+    "observationalEvidenceProvesCausality": false,
+    "profitabilityProven": false,
+    "exponentialGrowthPromised": false,
+    "realOrders": false
+  },
+  "verificationScripts": {
+    "lint": "npm run lint",
+    "testIntegration": "npm run test:integration",
+    "verifyWiring": "npm run verify:integration-wiring",
+    "verifySecrets": "npm run verify:secrets",
+    "testProductionPathBacktest": "npm run test:backtest:production-path",
+    "testAgentRuleLearning": "npm run test:agent-rule-learning",
+    "testAgentGovernance": "npm run test:agent-governance",
+    "testRuntime": "npm run test:runtime",
+    "build": "npm run build"
+  }
+}

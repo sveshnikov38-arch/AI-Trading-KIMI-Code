@@ -1,0 +1,2611 @@
+{
+  "source": "weex",
+  "endpoint": "https://api-contract.weex.com/capi/v3/market/historyKlines",
+  "timeframe": "15m",
+  "windowDays": 180,
+  "windowStartTs": 1780591500000,
+  "windowEndTs": 1796143500000,
+  "windowStartIso": "2026-06-04T16:45:00.000Z",
+  "windowEndIso": "2026-12-01T16:45:00.000Z",
+  "minHistoryDays": 90,
+  "rateLimitPolicy": {
+    "weightHeader": "x-remaining-weight-10s",
+    "minRemainingWeight10s": 250,
+    "minIntervalMs": 350,
+    "probeWeightPerCall": 7,
+    "probe10sBudget": 500,
+    "maxBackoffMs": 300000,
+    "reason": "Before every HTTP request, if x-remaining-weight-10s < 250 wait for next 10s window; minimum interval 350ms (~2.8 req/s); exponential backoff up to 5 min on HTTP 429/-1003 so live scanner retains >=50% budget."
+  },
+  "forwardSelectionBiasNote": "WEEX-Top30 selected from live 24h WEEX swap turnover; this universe carries forward-selection / survivorship bias and must ALWAYS be evaluated alongside the pre-fixed Fixed-20 benchmark. Coins with <90 days history inside the window are excluded.",
+  "ambiguous15mBarPolicy": {
+    "mode": "SL_FIRST_CONSERVATIVE",
+    "reason": "WEEX 1m depth=997d, limit=100 bars/req makes full 180d*35coins 1m download impractical; M2 v2 strictly uses conservative SL-first ordering on ambiguous 15m bars and logs count/ratio."
+  },
+  "fixed20Requested": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "XRP",
+    "DOGE",
+    "BNB",
+    "ADA",
+    "AVAX",
+    "LINK",
+    "LTC",
+    "BCH",
+    "DOT",
+    "UNI",
+    "NEAR",
+    "APT",
+    "ARB",
+    "OP",
+    "SUI",
+    "ATOM",
+    "ETC"
+  ],
+  "top30Selected": [
+    "BTC",
+    "ETH",
+    "1000PEPE",
+    "BZ",
+    "SOL",
+    "XPIN",
+    "CROSS",
+    "BTW",
+    "IDOL",
+    "ZEC",
+    "XRP",
+    "AVAX",
+    "LINK",
+    "BCH",
+    "BNB",
+    "DOGE",
+    "TRX",
+    "LTC",
+    "SUI",
+    "HYPE",
+    "PIEVERSE",
+    "UNI",
+    "FIGHT",
+    "KGEN",
+    "ADA",
+    "ZAMA",
+    "JST",
+    "XLM",
+    "B2",
+    "EVAA"
+  ],
+  "excludedCoins": [],
+  "coins": {
+    "BTC": {
+      "coin": "BTC",
+      "weexSymbol": "BTCUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "BTC/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "011fd947e1cbf9961eb13d3e947c1da035620bf44694d22d320af7ac6518b688"
+        },
+        {
+          "month": "2026-07",
+          "file": "BTC/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "f8a2ef411b61bef5b57088ac38c3f7d857a17897ae71265d1989c4a1fd16e398"
+        },
+        {
+          "month": "2026-08",
+          "file": "BTC/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "9136c7a7544fdc603bef13ef25df52f41841a60459d0e21162a06b8b54486373"
+        },
+        {
+          "month": "2026-09",
+          "file": "BTC/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "a89ba06c9251650000fcd4f6d9dd11ae2e96e01a03732142fb799278e1978123"
+        },
+        {
+          "month": "2026-10",
+          "file": "BTC/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "ce4dfadf0d87d78424831d1dcc09868e0fc5843ca79171db424a33aae4b3b684"
+        },
+        {
+          "month": "2026-11",
+          "file": "BTC/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "22f0c7a2d85d4e2fb1d57a5b86ccfa3feb84b786ff4459627375b4b91f0b7c00"
+        },
+        {
+          "month": "2026-12",
+          "file": "BTC/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "2f19b555586061630d666438aaa6b67e8da0e234c56147d108b8bf4f203c238c"
+        }
+      ]
+    },
+    "ETH": {
+      "coin": "ETH",
+      "weexSymbol": "ETHUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "ETH/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "9831f464bd6ee283d8ff6df9f92e78e64c45afae9a5da77829b5a24d89b1414e"
+        },
+        {
+          "month": "2026-07",
+          "file": "ETH/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "d9d28286c3860d73a94d01235633128ee494e431ed2f741aec54e45bf9aac444"
+        },
+        {
+          "month": "2026-08",
+          "file": "ETH/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "4244e430b47f534ed2f6247bb178093336f755f0a97e497a7654160ae802d627"
+        },
+        {
+          "month": "2026-09",
+          "file": "ETH/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "b07a42313da08fa272d23c1dc5ffed099500d4fc89d9e8f6b511a8da872caf83"
+        },
+        {
+          "month": "2026-10",
+          "file": "ETH/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "01c922a671e59e25e9cd2f35d829e44f538648e4d0ca7c7731b89287368c0b09"
+        },
+        {
+          "month": "2026-11",
+          "file": "ETH/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "9ce3ac31b330047866f77295a2f3dffb5109528b46fc23981e5bf1e0d91c862b"
+        },
+        {
+          "month": "2026-12",
+          "file": "ETH/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "122e50a8526e50c7bd8ebc5db87b00032eda8accee7e2c87b22fc1f49ee88328"
+        }
+      ]
+    },
+    "SOL": {
+      "coin": "SOL",
+      "weexSymbol": "SOLUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "SOL/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "0df5f53d469ee5e01207f227ba1bae05f1d36b875a4bb80757c257cd3634cf47"
+        },
+        {
+          "month": "2026-07",
+          "file": "SOL/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "4e8b60cb17d60beae2e467e59db1cb7c3ab3e8efd0140c26b03d9407f78cedc0"
+        },
+        {
+          "month": "2026-08",
+          "file": "SOL/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "02e58c5cc0a58131784e872c7f5efa37f2547a9d25253de1ba0755575fbd921a"
+        },
+        {
+          "month": "2026-09",
+          "file": "SOL/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "e80f69ea8363dc8ca53dc3dc5ba46aff10a5457475de4d66799b15af6d64ac53"
+        },
+        {
+          "month": "2026-10",
+          "file": "SOL/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "b0c198e8eccbbb710a12d953909f8d3d7ad0962520e47b6e7e637a3aa1676f4a"
+        },
+        {
+          "month": "2026-11",
+          "file": "SOL/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "717095865c2f82f1a7f3e8877d3b01568677052981709ee1c2c7de4a653efa49"
+        },
+        {
+          "month": "2026-12",
+          "file": "SOL/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "9e4edd5048da3ea967f16d4889cae1b0456269af4e96b34b829122e9e48f0aa0"
+        }
+      ]
+    },
+    "XRP": {
+      "coin": "XRP",
+      "weexSymbol": "XRPUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "XRP/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "7ebc3d972cd99604edfccbe63777a930fbb9fa05c8b969d93c302e73560f2151"
+        },
+        {
+          "month": "2026-07",
+          "file": "XRP/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "82f8c4ac05b40dc082e32d29eab20d744241e2a3a0177af80f98ff2341a3489c"
+        },
+        {
+          "month": "2026-08",
+          "file": "XRP/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "a2eed8280e69ded377c38af1497d2faa2c3dbc49d8abd5cf4b7683a2d296b887"
+        },
+        {
+          "month": "2026-09",
+          "file": "XRP/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "90491a848c65cb13389896511e214b85a735443b954dc3c29eed7b5d338149be"
+        },
+        {
+          "month": "2026-10",
+          "file": "XRP/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "b9d777ecba754a4fe26a7c9b794e8589ed755a2b1e10c8ccb4e7ef5a9e107c8f"
+        },
+        {
+          "month": "2026-11",
+          "file": "XRP/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "3dc2e4ee4c674ba890614f79a31f7e0ec75a86792c3eda73d923fbf3a82a36d7"
+        },
+        {
+          "month": "2026-12",
+          "file": "XRP/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "b4f2afc936c99dcc32889b0913ffe517a0ea81e440c20b8eadaf7137feb935a3"
+        }
+      ]
+    },
+    "DOGE": {
+      "coin": "DOGE",
+      "weexSymbol": "DOGEUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "DOGE/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "aa63062a0350ceb6b4b9ec7e9c1b0eaa518995a58f56f6b111016151c05d6756"
+        },
+        {
+          "month": "2026-07",
+          "file": "DOGE/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "150a04364c9347746f4a256ba467688ed4e71413f63d9d635947b60c9e360b80"
+        },
+        {
+          "month": "2026-08",
+          "file": "DOGE/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "6210355636f24cc7a81d9a06cfe8c34f4d1f320925ac1f0c7f040e8f5ba6aafa"
+        },
+        {
+          "month": "2026-09",
+          "file": "DOGE/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "562b7ab37390fa9e5be7854f17c9fede06e5fd2105d1576a00632ca6c62aba11"
+        },
+        {
+          "month": "2026-10",
+          "file": "DOGE/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "aaeca28ea9361fc996f63848d967ceac9b0781bd58ecd3aef4b283480b94aca6"
+        },
+        {
+          "month": "2026-11",
+          "file": "DOGE/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "b78d5e5334eb9fbcd3c44603783b71550508b45f1f1b053e59168f8cab461273"
+        },
+        {
+          "month": "2026-12",
+          "file": "DOGE/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "0d39adf0c5e5717fe85efe02a874e251b34ea66915449f27243c6bbb59ea4faf"
+        }
+      ]
+    },
+    "BNB": {
+      "coin": "BNB",
+      "weexSymbol": "BNBUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "BNB/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "d7aa4c776d4d1fe7b94003219549e7e17ed85604ff1e3fa647bd101b6689fb6f"
+        },
+        {
+          "month": "2026-07",
+          "file": "BNB/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "16afea96ad79b5462bd23aba32b0b41b252d38ef8d740ee3f833305878b02821"
+        },
+        {
+          "month": "2026-08",
+          "file": "BNB/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "110b2cd3d80e9f472a69b1345e0e89291cbbb134e899429ef23242332a6b6a89"
+        },
+        {
+          "month": "2026-09",
+          "file": "BNB/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "86ff779c54e07010819c6d756729c49fc72268b6c89f379da1c91f86f5afd8d8"
+        },
+        {
+          "month": "2026-10",
+          "file": "BNB/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "cf96dbd85b30344b922bb140f82569695112b0ade8cf0780d8b8f1b717d443c3"
+        },
+        {
+          "month": "2026-11",
+          "file": "BNB/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "8c21ae2055935f98514bbbf0f569f07851095499106c385dce43e7d718f68133"
+        },
+        {
+          "month": "2026-12",
+          "file": "BNB/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "d2cde6e82d36d616010f13750d46b445d839b99eef1178495f89264333e94307"
+        }
+      ]
+    },
+    "ADA": {
+      "coin": "ADA",
+      "weexSymbol": "ADAUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "ADA/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "46f54d62c31e220c75660075f2e62d647aaa14a89d6152dfb04d77bf24629065"
+        },
+        {
+          "month": "2026-07",
+          "file": "ADA/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "862b1ec701f0566d3a1e0c09e12f5f7ed193f722d5cdc6f7c81182bebb2946f0"
+        },
+        {
+          "month": "2026-08",
+          "file": "ADA/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "d258ec69fec966568aa90c9bac7a7768e2ac3a3eccd54d5cc6f94b3b303b2cbb"
+        },
+        {
+          "month": "2026-09",
+          "file": "ADA/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "a44b452be4adbf6f5c9e022b937d29349525119b91d8c3cfb7f361c208944e0a"
+        },
+        {
+          "month": "2026-10",
+          "file": "ADA/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "e6aa4f85769764b00f27184f06e07f822275cf7ba523e8eec9addf23dde592be"
+        },
+        {
+          "month": "2026-11",
+          "file": "ADA/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "3473f2e87a1784d6bf011c578b56dba02568f8eb6c94f24b96c1addb52ebcd82"
+        },
+        {
+          "month": "2026-12",
+          "file": "ADA/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "21a3a5c6424cb512ca26e61b0dd631b97b3529778e8e85af6658c95c454caa69"
+        }
+      ]
+    },
+    "AVAX": {
+      "coin": "AVAX",
+      "weexSymbol": "AVAXUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "AVAX/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "10b55354d8d3532be708c40a5efafd9e19f97464e9b814261e3fdfd234303bbd"
+        },
+        {
+          "month": "2026-07",
+          "file": "AVAX/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "d0de195efb020ea23af42a157305a0192dc64810e3b2f2e9e2a3a91663cdb883"
+        },
+        {
+          "month": "2026-08",
+          "file": "AVAX/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "b7be6b07fd9b2891082fe1826c702e06e5f01998199c432bdbde26c2baaa1c16"
+        },
+        {
+          "month": "2026-09",
+          "file": "AVAX/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "be66f6f6889864a26dad28b1e87fc20c4e4fedc869bd9e3a99f1e9c566ebead1"
+        },
+        {
+          "month": "2026-10",
+          "file": "AVAX/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "b4d1981ea869a75d378aae75415cc8c53715bf98a086abf3cc7ff3697b6ef02c"
+        },
+        {
+          "month": "2026-11",
+          "file": "AVAX/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "378b3ed0fc30a1570a8c21993298b3f13230debdccb010b5a93a16785a9ba7ae"
+        },
+        {
+          "month": "2026-12",
+          "file": "AVAX/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "f339721a3f21e292743d8ace2373722ebe54826fb287d44c7ed9bad251c72424"
+        }
+      ]
+    },
+    "LINK": {
+      "coin": "LINK",
+      "weexSymbol": "LINKUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "LINK/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "24ea31897c7579a1790a9bc8c9e47595d92e376fc6e2c2a1f9eaf603f4088e42"
+        },
+        {
+          "month": "2026-07",
+          "file": "LINK/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "f4d76a3362de1a29b508a0b10ad420f08cd4f2589231920d922bcaa2e56e610c"
+        },
+        {
+          "month": "2026-08",
+          "file": "LINK/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "d7e7533e0f8251be247351c39fad665dc8eb92cdb3007f6c2b298a7ab4451690"
+        },
+        {
+          "month": "2026-09",
+          "file": "LINK/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "441fefcc9bb5084050e8a289c69b3db31b77e4b94198f64027ff9b2809d37cff"
+        },
+        {
+          "month": "2026-10",
+          "file": "LINK/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "10982ccd531c19e44081f1e50738baeb7e632560f8380a20244e4ffa8a93085e"
+        },
+        {
+          "month": "2026-11",
+          "file": "LINK/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "cc8aa49aad27118f91417b2c1056053fc520ddd9f3a55224d8d7cdeb1d3a9642"
+        },
+        {
+          "month": "2026-12",
+          "file": "LINK/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "de0df4eba834f09fab901355a96c6271397b13fd57ef4ef3cd689f3b5426e69c"
+        }
+      ]
+    },
+    "LTC": {
+      "coin": "LTC",
+      "weexSymbol": "LTCUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "LTC/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "f0c84bd3fdb4c885cba50c99f37b24c91667d3fac4e46a811b318822b979ed1a"
+        },
+        {
+          "month": "2026-07",
+          "file": "LTC/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "e8564afb2f753a74698994231c430d7a8d531bed516c9223791ccf00c3a532cc"
+        },
+        {
+          "month": "2026-08",
+          "file": "LTC/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "8ac825cf5f7faa22ed4e335014c91ecc85bd82d1369935891c52739ff45894e8"
+        },
+        {
+          "month": "2026-09",
+          "file": "LTC/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "06245e7308e381a24f2e9528880bdcc4f4a2ffad460ad6ef9ced3c3c1587eed7"
+        },
+        {
+          "month": "2026-10",
+          "file": "LTC/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "e4124844611fa97f7e7d06d4c7061a2fd481c2ce48f2e66d6d72320ca8e230ec"
+        },
+        {
+          "month": "2026-11",
+          "file": "LTC/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "9f32c607e31c43d7952ee47559714cbae8985f32c0e29a756add93a3ec44dd7c"
+        },
+        {
+          "month": "2026-12",
+          "file": "LTC/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "5521fc6530bf03f06a1fcb81e8d6d61dc353058ab731d2c059dbd75be0ecaec3"
+        }
+      ]
+    },
+    "BCH": {
+      "coin": "BCH",
+      "weexSymbol": "BCHUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "BCH/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "1c553065f06df7b22fb165a55f093c8fb79ee7517bc628401a13676ba1c3486a"
+        },
+        {
+          "month": "2026-07",
+          "file": "BCH/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "ac21a1e9994fd705e9127734955da0665af70e2bd85b67138609d56a2f0dda85"
+        },
+        {
+          "month": "2026-08",
+          "file": "BCH/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "f6ad6d4f83710375e37d8e35075d4b85d75a1a01ec3ab190ea9c577b9e967110"
+        },
+        {
+          "month": "2026-09",
+          "file": "BCH/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "a42077d40a733d9899c59ad11d604988c0edfc867217ebfb37585f821640f377"
+        },
+        {
+          "month": "2026-10",
+          "file": "BCH/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "9b10e90e8e69a49a7c1ae0aa28874ff32231acecadffb1585541513efd4f9fca"
+        },
+        {
+          "month": "2026-11",
+          "file": "BCH/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "0a55c9d4a2123c4a7cc26286e9ea4c8b7206ca4baa1f77e68394449cd5542f8e"
+        },
+        {
+          "month": "2026-12",
+          "file": "BCH/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "0e4cbd3b8afb0afa505796e338b3fded299492d148e640de4611add43f937aba"
+        }
+      ]
+    },
+    "DOT": {
+      "coin": "DOT",
+      "weexSymbol": "DOTUSDT",
+      "universes": [
+        "Fixed-20"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "DOT/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "53690edce8cfd6af81b9e502c7d2c7e0f3b0d55b3f5d68da786395cd2424a181"
+        },
+        {
+          "month": "2026-07",
+          "file": "DOT/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "52797b2276be1a8feba53b833cd750d7c124f8069bd68a047a459aa2885b54f7"
+        },
+        {
+          "month": "2026-08",
+          "file": "DOT/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "d372cf1db8beadad8026dd3d3b428ba18d7debf2ea0fe987cf3c279420ee3951"
+        },
+        {
+          "month": "2026-09",
+          "file": "DOT/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "d1e7cb12ee38be8cddf7bf59fe5e879c84130d18e1d0d0503421ef882ef8b7a7"
+        },
+        {
+          "month": "2026-10",
+          "file": "DOT/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "be35f49065d18c7111d26fdfa415e0f61b4493114819b307a88f4ab70b72c6e3"
+        },
+        {
+          "month": "2026-11",
+          "file": "DOT/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "34eacb6d2a14e195da60c0bffb842614ed57f5cefb1049cb15facd6233967958"
+        },
+        {
+          "month": "2026-12",
+          "file": "DOT/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "3ca175fa7697309a4cb792faa3f8c7f90936d8cae68ccaeae50ebdcfd623286c"
+        }
+      ]
+    },
+    "UNI": {
+      "coin": "UNI",
+      "weexSymbol": "UNIUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "UNI/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "94cab52464aeb17760feaff8b850fa34fe2e341857082bfc45c1801777e196ab"
+        },
+        {
+          "month": "2026-07",
+          "file": "UNI/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "4d6087dc87fb26a3de5ce28c0646ada188e65718859e779ab65dc1e00099813b"
+        },
+        {
+          "month": "2026-08",
+          "file": "UNI/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "f8dbc0842c3c6d0bd22b07fb8f994a8ad4d53f19db3a5dece178b2fbcdaeed05"
+        },
+        {
+          "month": "2026-09",
+          "file": "UNI/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "dcfa399dc0c7c3a5fea519f7d640a16993a2396bdd496a6d3a99fb4aa8571dcc"
+        },
+        {
+          "month": "2026-10",
+          "file": "UNI/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "062d9a131b1e2be503a448cb4bbfa9d2fc13af949fe23cfa8914168bcfa7ec02"
+        },
+        {
+          "month": "2026-11",
+          "file": "UNI/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "4f68e1365eed0a54aaad73e728223ce4f1aa01c72f98376143e9c15be1194c16"
+        },
+        {
+          "month": "2026-12",
+          "file": "UNI/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "915bd0a6d094801c51b344be5513f4873f301f1147c2e2774ef320ca54af0b8c"
+        }
+      ]
+    },
+    "NEAR": {
+      "coin": "NEAR",
+      "weexSymbol": "NEARUSDT",
+      "universes": [
+        "Fixed-20"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "NEAR/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "8a88ea5667e0334c4b751c96cd87b1265d80e9f9763a916e56162ac6bfec4a95"
+        },
+        {
+          "month": "2026-07",
+          "file": "NEAR/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "077eb1ec22c7f0449da6a87d37194f743a7b657cf2db43f62b8e4b63c4efdf7e"
+        },
+        {
+          "month": "2026-08",
+          "file": "NEAR/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "2b3da3e006553176388af03f2f0ac838faf5ec711d03359f1feb7902031e4bca"
+        },
+        {
+          "month": "2026-09",
+          "file": "NEAR/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "3f73c42dafaea5e68a4507d5dc7bf25fa938bdd64070e4df5cdb2c20399b2876"
+        },
+        {
+          "month": "2026-10",
+          "file": "NEAR/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "ebee38dbb2c3a658a00e81bd34a3ed02d8d3c0aa72b0f26bac5c81049d8df8f0"
+        },
+        {
+          "month": "2026-11",
+          "file": "NEAR/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "770fa089a5f815d6314ff32f0a423b3e81d822c5a845b883826ae862a7f6bae8"
+        },
+        {
+          "month": "2026-12",
+          "file": "NEAR/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "f61487284b9059f32d9bc8f4a16b36bb7c09f88cac768ea045f6b637d11b9176"
+        }
+      ]
+    },
+    "APT": {
+      "coin": "APT",
+      "weexSymbol": "APTUSDT",
+      "universes": [
+        "Fixed-20"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "APT/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "87e6fe40b567a8ccfacc2f3de4c40b2eeeebe829b5f39ecd85fffa14c6cd865d"
+        },
+        {
+          "month": "2026-07",
+          "file": "APT/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "f1b5a0944fb16aa611f875c2a890668855255c01b278fe1f9aeb3022716d7fda"
+        },
+        {
+          "month": "2026-08",
+          "file": "APT/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "330b7a9b4366d38ffb3a50ba466dc2106052b1829c6d8bb678f2b2fd0350cfbc"
+        },
+        {
+          "month": "2026-09",
+          "file": "APT/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "e5f72f40fffe3d2d1de461f1a928e0acbbdf2652ea6543889144dfed7837dcbc"
+        },
+        {
+          "month": "2026-10",
+          "file": "APT/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "5345e93f47a92cd430969d0c900aebbecc71ca6ef948cff7d100a191850263c6"
+        },
+        {
+          "month": "2026-11",
+          "file": "APT/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "dc4e177f348fb5a11cc046c2ff9eb2a7556fc87e68ab8ea61fa956ebf148ea59"
+        },
+        {
+          "month": "2026-12",
+          "file": "APT/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "a4396772dc4dbe38b5a0623d3b5d1143308966f7f8db3e7f03d4748a9c710792"
+        }
+      ]
+    },
+    "ARB": {
+      "coin": "ARB",
+      "weexSymbol": "ARBUSDT",
+      "universes": [
+        "Fixed-20"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "ARB/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "729f0c3a7d32dce38e8b90aa09bb0bf499ae3c7a565907ed57b3519e33ccbdea"
+        },
+        {
+          "month": "2026-07",
+          "file": "ARB/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "d44f87084dfd3c0913f98bcf7181e4cc57db82704dccc8002894b470b95c160e"
+        },
+        {
+          "month": "2026-08",
+          "file": "ARB/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "8867720529448ae9471c12e412d7bd6101c1a0ee9e39ae2d4e18656f70fcdbfd"
+        },
+        {
+          "month": "2026-09",
+          "file": "ARB/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "22f3c507d71b19ad0e0096b5de0bf58f7d4f53d4c660761e1e98e58645b52d50"
+        },
+        {
+          "month": "2026-10",
+          "file": "ARB/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "378bdcc7007e4b1de018b877923e619e850d2a53b9f5f058142dea37e9978fe8"
+        },
+        {
+          "month": "2026-11",
+          "file": "ARB/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "f60d0a1126924576e749db5aa7ddc0fe0229446318898f9fd03999cec8a005d9"
+        },
+        {
+          "month": "2026-12",
+          "file": "ARB/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "844881e7efb137f67ae117aefd46789cc12f984c0091cddc351a40200189f34b"
+        }
+      ]
+    },
+    "OP": {
+      "coin": "OP",
+      "weexSymbol": "OPUSDT",
+      "universes": [
+        "Fixed-20"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "OP/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "6d7a6c7e9419ff30c973d2c4a056a705c03fbd5e331455651602f2cc9762eda5"
+        },
+        {
+          "month": "2026-07",
+          "file": "OP/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "1e016d3fb94d81895270b0f5726552bc37622283fdbc88a8bdb56e5b11cff101"
+        },
+        {
+          "month": "2026-08",
+          "file": "OP/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "c08147f32a42f6c53be559f7f6989a1b08fc9daa518abf2225669bee2d30abfc"
+        },
+        {
+          "month": "2026-09",
+          "file": "OP/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "dbf8ad0e16f5ad4c509471b8358d8d2c28cf369cb7661259c50ff121b3845797"
+        },
+        {
+          "month": "2026-10",
+          "file": "OP/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "3f00dbbdbadee06c251af5072e875b30363c7336ba9a0a2acb22bc7a546e8070"
+        },
+        {
+          "month": "2026-11",
+          "file": "OP/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "0abe3da1fda33aef7c4c5235da9e27565a0450b6f7cfffb0807cc0a3b66fa56d"
+        },
+        {
+          "month": "2026-12",
+          "file": "OP/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "ee5913a36871436122a0ebe30f852da976211e008a4c444dd3cf7146df62c6d7"
+        }
+      ]
+    },
+    "SUI": {
+      "coin": "SUI",
+      "weexSymbol": "SUIUSDT",
+      "universes": [
+        "Fixed-20",
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "SUI/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "4e2141b48d0630783aa0523406254a698636694ebe8ad29f54b7a188a31c28d1"
+        },
+        {
+          "month": "2026-07",
+          "file": "SUI/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "dc7f826a9be74164c030b573dd1930f00f44ef6b9d61e56dd7b1c57d192e9cde"
+        },
+        {
+          "month": "2026-08",
+          "file": "SUI/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "9446d638673bb5184c94c82d2d9374d6afa19fd9d2d0408826c5e900c37afaa1"
+        },
+        {
+          "month": "2026-09",
+          "file": "SUI/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "3a13b9f3c5b5adbe4bd9cc41b48c4d0d1be2b5ad915d9118223197fef51c9f59"
+        },
+        {
+          "month": "2026-10",
+          "file": "SUI/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "1ccc6a6ba97a9896ec61e6550a1df04b076b9a793233b6dda1cc0145a3edab48"
+        },
+        {
+          "month": "2026-11",
+          "file": "SUI/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "8e2ddfedf6995cbe8ae6c002a22bd945dca7b516372b2e74dade1f6e485b32ca"
+        },
+        {
+          "month": "2026-12",
+          "file": "SUI/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "a7b1f4ee59d4d5a168a76cd56be7ea0c28fc0204a8bf2de57f09befc248b7b58"
+        }
+      ]
+    },
+    "ATOM": {
+      "coin": "ATOM",
+      "weexSymbol": "ATOMUSDT",
+      "universes": [
+        "Fixed-20"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "ATOM/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "5b5d56fc1fcc5050d650611cede425d0c2d58f9fc5cf9ed8f7996e4cb2e05670"
+        },
+        {
+          "month": "2026-07",
+          "file": "ATOM/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "1df30375d54891051d68ae4f0133c70cffbec2adb397d143f448eb4036f1a781"
+        },
+        {
+          "month": "2026-08",
+          "file": "ATOM/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "ed7fc31737e05588fae9f6ddf68ce98bee870d9a13c9af2600300db551e3b41d"
+        },
+        {
+          "month": "2026-09",
+          "file": "ATOM/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "40730a5bd0c5fc6cfa4358e6d963a71be67379626b01182857956e0bbb5a4eee"
+        },
+        {
+          "month": "2026-10",
+          "file": "ATOM/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "6a6885facba2e9627e33c9bc695addbb401be8357aebed591e87dd21847f67bd"
+        },
+        {
+          "month": "2026-11",
+          "file": "ATOM/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "21bcb3426539ae51a1ea7259f58d5dec73309ad178432ffe868800d0a89b9eb8"
+        },
+        {
+          "month": "2026-12",
+          "file": "ATOM/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "64a5bc513643c2ba35e9765f3a615745bfacfa9b0520cbbc1ef42b00f5195c60"
+        }
+      ]
+    },
+    "ETC": {
+      "coin": "ETC",
+      "weexSymbol": "ETCUSDT",
+      "universes": [
+        "Fixed-20"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "ETC/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "91ca9e7eb52ffd7f989f4ce03a2102850a87aa38886c7498bc7a6a59662d2095"
+        },
+        {
+          "month": "2026-07",
+          "file": "ETC/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "4844b60fd277418543d11cc8269b899a2feeaac6e2f7d32a5722ba327d1ea42e"
+        },
+        {
+          "month": "2026-08",
+          "file": "ETC/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "5104844d09248e5c191272b42b30217bfedb84c002a0e7ddaf6725c74ad89545"
+        },
+        {
+          "month": "2026-09",
+          "file": "ETC/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "6b6a65ffc71e57e3b80770aff0efdd04a20ea446e23d9950169a87ef8d48ca6c"
+        },
+        {
+          "month": "2026-10",
+          "file": "ETC/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "7febb3006516896e324330821ff55a2a3041c23dda2b72d4ee17214f49f7f66f"
+        },
+        {
+          "month": "2026-11",
+          "file": "ETC/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "7ad09fa063afce0b0d6aa74f3308e10822474319c73e13d5d3124a68d036d376"
+        },
+        {
+          "month": "2026-12",
+          "file": "ETC/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "772a17b9147e96840e054049dec1c4bcf9dd115a4e6ab4ee9527ca52c344ec18"
+        }
+      ]
+    },
+    "1000PEPE": {
+      "coin": "1000PEPE",
+      "weexSymbol": "1000PEPEUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "1000PEPE/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "d8eed35417b1cdc49835c9c1499e1599eccb5352f12309f3974321f42d5d7b1a"
+        },
+        {
+          "month": "2026-07",
+          "file": "1000PEPE/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "58b5ea8283092244e1b887ec294994589f94e23d15a1590c6f57b7b24ae65c3f"
+        },
+        {
+          "month": "2026-08",
+          "file": "1000PEPE/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "b1333273bbb4c4b6c250497a1f0fe53830ca2e7a42b997b82d2105d408921ecd"
+        },
+        {
+          "month": "2026-09",
+          "file": "1000PEPE/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "c1cf08844ee7a6dea94e5078f28b32907c2257b0638826b8bda983793c9858ad"
+        },
+        {
+          "month": "2026-10",
+          "file": "1000PEPE/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "44a7d8f8641c01c778c7a069ce730c580717108d44c594fc3d52db8f6119ac5e"
+        },
+        {
+          "month": "2026-11",
+          "file": "1000PEPE/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "432cf4a784fd0f66ab943667fdfa0effc5bd84a79ad0ee419d628f0dbd4253bd"
+        },
+        {
+          "month": "2026-12",
+          "file": "1000PEPE/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "d300fe5a6f6e96e8bbf0856bbab873a9d65632be6d45be147962badd9396a48f"
+        }
+      ]
+    },
+    "BZ": {
+      "coin": "BZ",
+      "weexSymbol": "BZUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "BZ/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "26b09bf459730b038333a96bca522f9cb588c58fba17f4245e7c6c00f45ba2f6"
+        },
+        {
+          "month": "2026-07",
+          "file": "BZ/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "fecf1bd6d5d861dfa182ecba62179670a8c5fec169f5cfd338d43b832221e8cc"
+        },
+        {
+          "month": "2026-08",
+          "file": "BZ/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "313e5b440bf310cb02558b2a39a34e683f5b880033f1ac7fbd99235ac3e9d54a"
+        },
+        {
+          "month": "2026-09",
+          "file": "BZ/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "261e13be7d5c0fa8390c2e321dae3ffe068c231f46487f195d99ecef4177ce71"
+        },
+        {
+          "month": "2026-10",
+          "file": "BZ/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "72c9b69e2a485014ad6ad15688ecdfdf3e452ba665db02a714da02b5cd0a1cf4"
+        },
+        {
+          "month": "2026-11",
+          "file": "BZ/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "4ef4adff5f47bc2121f81cb20ac7ba9f7a8e816d09d66f14183bd3fc65eb8ea5"
+        },
+        {
+          "month": "2026-12",
+          "file": "BZ/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "68afdea92f2d0491df229fe50fb64ce0052d096185abb4c1c56ef4a131f45504"
+        }
+      ]
+    },
+    "XPIN": {
+      "coin": "XPIN",
+      "weexSymbol": "XPINUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "XPIN/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "b8ddb134029eb97ed46b8c3498c79a0bbe1ef1d449423a0e3123aa1b385c4b71"
+        },
+        {
+          "month": "2026-07",
+          "file": "XPIN/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "c53b802c23f708c58a125b602d81daadf70a70a948f320a6550b088da15acf2e"
+        },
+        {
+          "month": "2026-08",
+          "file": "XPIN/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "ff57af2135c611cfb1a3f697e3614bd7d0afcede6015f484af10a2da0dd60ffa"
+        },
+        {
+          "month": "2026-09",
+          "file": "XPIN/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "39f740e6e9787744a75b217b98bd94b062934fca351c52e20f0923055a9c6256"
+        },
+        {
+          "month": "2026-10",
+          "file": "XPIN/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "25354dbec2a32f59c4236ef5ad2389f6f0bd2e25116c6848c6d410502915d993"
+        },
+        {
+          "month": "2026-11",
+          "file": "XPIN/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "e77247df51e6c069f20b163a9bebf290c1872ceecf3a439c3d959719a02267a7"
+        },
+        {
+          "month": "2026-12",
+          "file": "XPIN/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "c7fd3b294dc98c08e51ba36c53522a1b53e0ee54590da46219e789e1df41e583"
+        }
+      ]
+    },
+    "CROSS": {
+      "coin": "CROSS",
+      "weexSymbol": "CROSSUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "CROSS/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "171c24c6083d26a4cc1966be931882bb54711c1a195f3b3c79e6f1dc6ec7b7ec"
+        },
+        {
+          "month": "2026-07",
+          "file": "CROSS/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "45706c1c88007118d71265242785b6619b1e8d89d24401955db757797b581520"
+        },
+        {
+          "month": "2026-08",
+          "file": "CROSS/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "a3cf34cf6a7218644147d5f468aa8a516ab76e6767084782fd958601eb00258f"
+        },
+        {
+          "month": "2026-09",
+          "file": "CROSS/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "41d3705410090b61d04888cc34b0ab3ec9abd5aecf0111a2e7a44f0849043b37"
+        },
+        {
+          "month": "2026-10",
+          "file": "CROSS/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "ac26ce35fe8dd5cac360dab00e56e0426efdb5396216d59424dc2ce90158f37a"
+        },
+        {
+          "month": "2026-11",
+          "file": "CROSS/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "f1bb394bba0deb76c90e2700713466337a88b5f7ee2a9d996bde1e018ad6291f"
+        },
+        {
+          "month": "2026-12",
+          "file": "CROSS/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "f7e7100b3f930f9987ca6049b147599dcf169886fa62b9f107aae06208d9815e"
+        }
+      ]
+    },
+    "BTW": {
+      "coin": "BTW",
+      "weexSymbol": "BTWUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "BTW/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "06e41453620d9566b7c87f868142f0142222383658bf2138875fafeffdf92376"
+        },
+        {
+          "month": "2026-07",
+          "file": "BTW/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "12b2cc6d4dad336eef0d6b829754cd0eef0d78647024e95ee8626b572c2079a6"
+        },
+        {
+          "month": "2026-08",
+          "file": "BTW/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "7686fda34927914b4ef8353f622e0c3621d11fc7a2256caa5e70216f2fac29f2"
+        },
+        {
+          "month": "2026-09",
+          "file": "BTW/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "9d67470cfbb3dacb26858939d316b75e01d554886040cc6df8e8c552322f2917"
+        },
+        {
+          "month": "2026-10",
+          "file": "BTW/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "c8c6c1a4246c1315e67277eadd8d6d2f01dbd135c82abd3f0d543460fc53bc71"
+        },
+        {
+          "month": "2026-11",
+          "file": "BTW/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "80644c06436cf144736dfed2d0028876d0c08cdabefe0472cbb01b2aec2528cb"
+        },
+        {
+          "month": "2026-12",
+          "file": "BTW/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "71b85b1cf7cb3a7e54d6d661f00e130471e28d6b4b8c0c57e5155d574aa54182"
+        }
+      ]
+    },
+    "IDOL": {
+      "coin": "IDOL",
+      "weexSymbol": "IDOLUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "IDOL/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "e3b582075d5cae234626661987481934d20e85fd450fba0946799842b7f5ac2c"
+        },
+        {
+          "month": "2026-07",
+          "file": "IDOL/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "f73b6fe58c160141cfd8d8404c24fa89fdb79a7fe69347a1c46651de87789b75"
+        },
+        {
+          "month": "2026-08",
+          "file": "IDOL/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "a0401c8b701d746eb5303fdce4f9fb7fea83af53093f9813fecbf1d13549ed13"
+        },
+        {
+          "month": "2026-09",
+          "file": "IDOL/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "fc66c42f3863fad946aca18b602f7337c865e73674e2e9171fab95d277dd751a"
+        },
+        {
+          "month": "2026-10",
+          "file": "IDOL/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "26a89902877bdf02949901435a41194b068d03ebc1723b1de7f2844d54924a3a"
+        },
+        {
+          "month": "2026-11",
+          "file": "IDOL/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "094537d5b29085ec937e917ae116840ed84e4284f4ce687e7cbff16c1e585201"
+        },
+        {
+          "month": "2026-12",
+          "file": "IDOL/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "1920afe059d3c7193862870058d94b186ce55d9c402959691f82dfbc04dd932b"
+        }
+      ]
+    },
+    "ZEC": {
+      "coin": "ZEC",
+      "weexSymbol": "ZECUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "ZEC/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "bcd43f6bc6365ec0e55f704fd1d1f1ee17789256b73e6d363ef4aa961244409c"
+        },
+        {
+          "month": "2026-07",
+          "file": "ZEC/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "2523a38ec510f5081e411d9e358ebc0ed727ec4dcf354e1837e54fa07878c276"
+        },
+        {
+          "month": "2026-08",
+          "file": "ZEC/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "0e11d9988f067cd2bf5ce117997acf367ae14e5d614b04baa4ea01d9d43cb2ae"
+        },
+        {
+          "month": "2026-09",
+          "file": "ZEC/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "c1fceb7820c1a0977beb9fd8b7252c65584b12118a2ede5ec5a645810f428f56"
+        },
+        {
+          "month": "2026-10",
+          "file": "ZEC/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "659dd856c9c28ef6b917d09a8310f31c1c66c781fe4bf39e0aabfa3f83a04601"
+        },
+        {
+          "month": "2026-11",
+          "file": "ZEC/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "9e17cb6ff8c6efa0478b520f9d585b841dd3d52c924e20725d312a57d90bc863"
+        },
+        {
+          "month": "2026-12",
+          "file": "ZEC/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "f7c1f25270919a549b13fd8999287817c75516714f510881cdbff5d2fb0d53ca"
+        }
+      ]
+    },
+    "TRX": {
+      "coin": "TRX",
+      "weexSymbol": "TRXUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "TRX/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "316cb77b4bd8a71fddc750ab76e92aabe2618947c3b872c36edcc633e2a1f284"
+        },
+        {
+          "month": "2026-07",
+          "file": "TRX/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "24954904eae0a35c0a9c1533cc97e2f5cd4d3c1aa6e2c81b689d776c67157367"
+        },
+        {
+          "month": "2026-08",
+          "file": "TRX/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "a82f919d1a74e344ca2dc6b22bcf20423c7d5187cf6f2f17d40c357f0616019d"
+        },
+        {
+          "month": "2026-09",
+          "file": "TRX/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "e21f30995b77f27a109c00b88dc751e26b97ce7aad004c034f67662d09534aaa"
+        },
+        {
+          "month": "2026-10",
+          "file": "TRX/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "d2932ef50cd6f7d633720b392326a4b3c19fd1b035518f45e87cf38eba2203e2"
+        },
+        {
+          "month": "2026-11",
+          "file": "TRX/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "4adb2a938422f53cf362c6795f88acad0fedc37b6be8da436ef942dfbc138cd3"
+        },
+        {
+          "month": "2026-12",
+          "file": "TRX/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "f9a7db7288e26a1b5f29bc536f384dce793ae4c25af80487e42a2acd7e98a3fa"
+        }
+      ]
+    },
+    "HYPE": {
+      "coin": "HYPE",
+      "weexSymbol": "HYPEUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "HYPE/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "e349485464d0e82f842e11bb855799c73b83cbd6b7933c183b4e964811c077c3"
+        },
+        {
+          "month": "2026-07",
+          "file": "HYPE/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "49b86f885a8e8b3880024574f503f539ba68bc48832f5754251eee36edb2730d"
+        },
+        {
+          "month": "2026-08",
+          "file": "HYPE/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "5878de0d43a916775a34b13d48c2cd30d10bbe21743eba25fc6b0260779e8ccd"
+        },
+        {
+          "month": "2026-09",
+          "file": "HYPE/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "73a6eaa6551b87ee4b5309d7ff65092362a66cd43746c8b0b10c9407e71b0855"
+        },
+        {
+          "month": "2026-10",
+          "file": "HYPE/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "c0a352b024a56905131040ae3adc66d9c1f0385d55838abcbd47026079824915"
+        },
+        {
+          "month": "2026-11",
+          "file": "HYPE/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "8ef01306dce36696fc416d54fee3c0a8b2c6d53a35ea59aa0d49b735fba31b4e"
+        },
+        {
+          "month": "2026-12",
+          "file": "HYPE/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "a0d0e87c1dd9fa8cb10a02de77f05a5db4db64ad5c3a12d4ccf6e1cafbca047e"
+        }
+      ]
+    },
+    "PIEVERSE": {
+      "coin": "PIEVERSE",
+      "weexSymbol": "PIEVERSEUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "PIEVERSE/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "e230e5aec8ec9d95f8cf9105657eaf2231ea045f46c0c1cfad40afd9bbc9cdd3"
+        },
+        {
+          "month": "2026-07",
+          "file": "PIEVERSE/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "8d102276078adae69c45650081d2b9bff9298ca9c87ae098f973630a87141c7b"
+        },
+        {
+          "month": "2026-08",
+          "file": "PIEVERSE/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "95b8218e931fb0db331402d192180a6f1ea7632fe33ae50ce9260c6b7e557b67"
+        },
+        {
+          "month": "2026-09",
+          "file": "PIEVERSE/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "4ec50d27803bfa56165b9178e96bebe522c7cc74eb5e02ccbb039812bc697e52"
+        },
+        {
+          "month": "2026-10",
+          "file": "PIEVERSE/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "8b3ca8c5165fc6c114dc0512fe20d4bf9da19bc223cc7afb894fa4acfeed7642"
+        },
+        {
+          "month": "2026-11",
+          "file": "PIEVERSE/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "cef0dcb48ac645f34338e6d4a2eb3135a9539282f8a3b5380d5cdb150ecde21a"
+        },
+        {
+          "month": "2026-12",
+          "file": "PIEVERSE/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "31b917923308dca09491c1a1a57e0b179b7b2fa8ff6173eba277867a8b1ebcb6"
+        }
+      ]
+    },
+    "FIGHT": {
+      "coin": "FIGHT",
+      "weexSymbol": "FIGHTUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "FIGHT/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "fe89cbc73ce9f6ec8046e8eab9eeef630e4b6daf182290b34ec641c72ea20c82"
+        },
+        {
+          "month": "2026-07",
+          "file": "FIGHT/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "445f83a814e075f29a1524f794b2d898d172fe9dcd0b2eb2e455da5f150b1be8"
+        },
+        {
+          "month": "2026-08",
+          "file": "FIGHT/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "884ddf9ff914eaeb4321605a2f5c453deb34ede619149f79d40c70dfc8ee27ee"
+        },
+        {
+          "month": "2026-09",
+          "file": "FIGHT/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "3ab713a15269e55cb2d6175b338dbf85701e740599211ea7313ef4ce48ba86fa"
+        },
+        {
+          "month": "2026-10",
+          "file": "FIGHT/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "64ec7fcf9c1bf03fc2995407806aea0a098b586e1a55a7fdc8c4e68447a78e22"
+        },
+        {
+          "month": "2026-11",
+          "file": "FIGHT/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "6144b5eee4ac7d9473682ca29aec21d562add0f7f6fe2e6a7838066216ba4ce5"
+        },
+        {
+          "month": "2026-12",
+          "file": "FIGHT/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "4c97c014c084bdf248dc77e10281a575ad078d78696e45bff670ac232fe95eff"
+        }
+      ]
+    },
+    "KGEN": {
+      "coin": "KGEN",
+      "weexSymbol": "KGENUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "KGEN/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "cc4d4c59bbc75524be87a0d12c9d3f4b947cf073f25efba62b8b9d9d2e4ee3c9"
+        },
+        {
+          "month": "2026-07",
+          "file": "KGEN/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "77c6e1db9ee5d8ce2e6647c852244c4e6f863b47669fcf360243ae5a96af58be"
+        },
+        {
+          "month": "2026-08",
+          "file": "KGEN/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "c94447b6d44400aa3748f89d6269f54004b1122d38f9c27020c96840b926c6b0"
+        },
+        {
+          "month": "2026-09",
+          "file": "KGEN/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "f4c31c3145b7cc127d1a5b5ea81ddf78a4c4c38eb3a0f500d0ae6fdd6dab2a67"
+        },
+        {
+          "month": "2026-10",
+          "file": "KGEN/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "dd8a212126b5d0746bc039fa8ce4a9dc4a03b5b5fd649745698952daddc1ec0a"
+        },
+        {
+          "month": "2026-11",
+          "file": "KGEN/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "1eda8d7fbf34d59975048a64c4da2f18f29b32cfbec77f91753ca5d1aa3111f4"
+        },
+        {
+          "month": "2026-12",
+          "file": "KGEN/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "a30a6446a4bb1971f1af3a976bfb334994cd427232b1f7e02db0936f6b08a28c"
+        }
+      ]
+    },
+    "ZAMA": {
+      "coin": "ZAMA",
+      "weexSymbol": "ZAMAUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "ZAMA/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "9417b010123b343db5623126057a00a57c4d21351654ea8b0d649087ac2b6902"
+        },
+        {
+          "month": "2026-07",
+          "file": "ZAMA/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "4b9cfeb4ab8bf1ed66df973247646b6db6b0eadc75646e771f9c9c25e3e3fde6"
+        },
+        {
+          "month": "2026-08",
+          "file": "ZAMA/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "1962a0e11a77501c4b6f73dd6e4c6daa34c3049c1083165aead02a46867f1b84"
+        },
+        {
+          "month": "2026-09",
+          "file": "ZAMA/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "24e5471db8c8e46f6c598eee6e3bcee970a68f6161eb865d974eb9b533cfb833"
+        },
+        {
+          "month": "2026-10",
+          "file": "ZAMA/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "f9201b525bcbbce86b26cd0e9fd9f329bfd3cecbd22bee38aa681e54a60ebd41"
+        },
+        {
+          "month": "2026-11",
+          "file": "ZAMA/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "f2d71304ea5eec59be99d3af3af69b87c6be783047d544caf6bad25e77c4255a"
+        },
+        {
+          "month": "2026-12",
+          "file": "ZAMA/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "e276f7483d02a24854a7d7ee57be76642f91d1df16c2aa0fa828266253111e8b"
+        }
+      ]
+    },
+    "JST": {
+      "coin": "JST",
+      "weexSymbol": "JSTUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "JST/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "955a11b79af05682feba4d5a8edf9ce80aa79c8723fb94824879bf3ec6934df1"
+        },
+        {
+          "month": "2026-07",
+          "file": "JST/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "15e07ffa725cba7a4d8b9db75265d4021ca3e553545b0b927888f82bd00760cc"
+        },
+        {
+          "month": "2026-08",
+          "file": "JST/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "bf2674875b1ae1a4a9e25ca24742794e55d61c7eee7d1f068e76e8faace8a70c"
+        },
+        {
+          "month": "2026-09",
+          "file": "JST/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "2f6d109c01a93d494a8dbd706d2ecb0d9bd023a0500702033cc466db3c2ac75e"
+        },
+        {
+          "month": "2026-10",
+          "file": "JST/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "40c7b4bba91e5d16f5236f7b20d3edb80e30c156288fc8e7c2d5162767478ec8"
+        },
+        {
+          "month": "2026-11",
+          "file": "JST/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "bf319bbcdb61831ce8dafff339a645c711ba0e6d1dec8620fb63f197be34688d"
+        },
+        {
+          "month": "2026-12",
+          "file": "JST/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "27e198e40d81d59197f17da5bcae9a81bde95bab4e213f5ebf2d260a4a5f97c0"
+        }
+      ]
+    },
+    "XLM": {
+      "coin": "XLM",
+      "weexSymbol": "XLMUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "XLM/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "de5b405e5720470eb6ccd5b0a6940982c44203c2866bc95209690dfb1fd4b854"
+        },
+        {
+          "month": "2026-07",
+          "file": "XLM/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "a63e906bfbc3d685ddb7d0ee2c4cdd61a8b5c9cebc88d11412fe6d8a1cc77796"
+        },
+        {
+          "month": "2026-08",
+          "file": "XLM/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "7b771ebcbf92e555673c61dda05ebb572d5f03b678a8162061767cf69f62aa98"
+        },
+        {
+          "month": "2026-09",
+          "file": "XLM/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "0feed67b4cb8c8f09b49d8b008684a992134d8f0bcfd9dabcf350eef89218042"
+        },
+        {
+          "month": "2026-10",
+          "file": "XLM/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "ccbbfd367db7c5be36482a0dd9bb726c7755ce2c103e2d9a07e99ce0d329e6aa"
+        },
+        {
+          "month": "2026-11",
+          "file": "XLM/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "c858af8939c19e6871fc5e6b32e2f0dafd9b206d409ec4c5019b47c3c44b01ca"
+        },
+        {
+          "month": "2026-12",
+          "file": "XLM/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "fd4cc40b2da5e0fe144dab55592d108c480bb0c5bf1e2e76c25b1de9f28b0d83"
+        }
+      ]
+    },
+    "B2": {
+      "coin": "B2",
+      "weexSymbol": "B2USDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "B2/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "a43e4ed0b05c4a650c8a7ff7f3a193a5063f995d2aa27993b66540b4d2de1a4a"
+        },
+        {
+          "month": "2026-07",
+          "file": "B2/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "1d3180b2cb2b0372b830147a574d1f7c1d5334cdbd4de43889d7f14fea910ede"
+        },
+        {
+          "month": "2026-08",
+          "file": "B2/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "6f05fbfde41ffba8e95c30155ee81ada305a814532db81b6b39ef0e34ecf4568"
+        },
+        {
+          "month": "2026-09",
+          "file": "B2/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "bd36b4128c8ad88bcec2c5fd9e1a5d8b14d9e65f170fcba9385b569be352ce60"
+        },
+        {
+          "month": "2026-10",
+          "file": "B2/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "59cb4579ff45e69ab6d7874d9d998f667ddd9cf435854820fdddf00eca327164"
+        },
+        {
+          "month": "2026-11",
+          "file": "B2/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "6e91ba5d3175d845ff900e7d8e64104e9aaad1dbc9fc662f9ae0f8e4103b6522"
+        },
+        {
+          "month": "2026-12",
+          "file": "B2/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "0acb33f80093401e4c1f6889d9482d35a423a25fc0312ada5c4eedb0e4161457"
+        }
+      ]
+    },
+    "EVAA": {
+      "coin": "EVAA",
+      "weexSymbol": "EVAAUSDT",
+      "universes": [
+        "WEEX-Top30"
+      ],
+      "historyDays": 180,
+      "eligible": true,
+      "firstTs": 1780591500000,
+      "lastTs": 1796143500000,
+      "firstIso": "2026-06-04T16:45:00.000Z",
+      "lastIso": "2026-12-01T16:45:00.000Z",
+      "barCount": 17281,
+      "expectedBars": 17281,
+      "missingBars": 0,
+      "gaps": [],
+      "files": [
+        {
+          "month": "2026-06",
+          "file": "EVAA/2026-06.csv",
+          "lines": 2526,
+          "bars": 2525,
+          "sha256": "8cd778acb0b53a048323daafe78b420a56f4d90136ea9648559f07e64a1f32de"
+        },
+        {
+          "month": "2026-07",
+          "file": "EVAA/2026-07.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "58e3821b6490cee1f56a20bbeef6f48926cf133d8cffcdf2749e62622c57d1f1"
+        },
+        {
+          "month": "2026-08",
+          "file": "EVAA/2026-08.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "7fa00f7bfb8598a0907d18dc7ef1b5c021a4162d7a2f17d96a9aaa3e7d561957"
+        },
+        {
+          "month": "2026-09",
+          "file": "EVAA/2026-09.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "e13f5243bff9b196afd4a96e09e285344643f83280d500aa0e0a9946dc45a19d"
+        },
+        {
+          "month": "2026-10",
+          "file": "EVAA/2026-10.csv",
+          "lines": 2977,
+          "bars": 2976,
+          "sha256": "1e9d6ca82ac0bfec59b7f5884722f90ab4ec5529e447bb66927b30d56bf60161"
+        },
+        {
+          "month": "2026-11",
+          "file": "EVAA/2026-11.csv",
+          "lines": 2881,
+          "bars": 2880,
+          "sha256": "78bc217f576d83d6fab840562b59dffbb705ec0dbce83dcf74bad512f5973a81"
+        },
+        {
+          "month": "2026-12",
+          "file": "EVAA/2026-12.csv",
+          "lines": 69,
+          "bars": 68,
+          "sha256": "977f7fd04f8befe9543c715574aa8884820c432be4d1688d44464de0d29b0ceb"
+        }
+      ]
+    }
+  }
+}

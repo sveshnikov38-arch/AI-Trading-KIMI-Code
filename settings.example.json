@@ -1,0 +1,28 @@
+{
+  "virtualBalance": 1000,
+  "startOfDayBalance": 1000,
+  "telegramBots": [],
+  "discordWebhooks": [],
+  "exchangeApiConfig": {
+    "exchange": "weex",
+    "apiKey": "",
+    "apiSecret": "",
+    "password": "",
+    "isEnabled": false,
+    "multiAccounts": []
+  },
+  "tradingMode": "virtual",
+  "isAutopilotEnabled": false,
+  "autopilotAggressiveness": "conservative",
+  "allowedTradingDirections": "BOTH",
+  "activeStrategy": "SHORT_PUMP_FADE",
+  "tradingMarketMode": "HYBRID",
+  "realTradingEvidenceGateEnabled": true,
+  "evidenceGateOverride": false,
+  "realRiskGuardEnabled": true,
+  "realStartingDepositUsd": 150,
+  "realMaxDrawdownPct": 3,
+  "realPerTradeRiskPct": 0.75,
+  "telegramSignalNotificationsEnabled": false,
+  "telegramSignalMinScore": 80
+}

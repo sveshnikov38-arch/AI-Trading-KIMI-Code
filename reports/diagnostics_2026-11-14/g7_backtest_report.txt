@@ -1,0 +1,178 @@
+=== H4 / G7 / J1 BACKTEST v2.1 (TOP-30 WEEX FUTURES, 1 POS/SYMBOL, SENSITIVITY & M=32 FDR) ===
+Pre-committed OOS Pass Criterion: OOS-40% PASS <=> (n >= 30) AND (Mean Net@(0.20%) > 0%) AND (95% CI lo > 0%) AND (Mean Net@(0.20%) > Rand p95@(0.20%))
+Depth: 15m=180d (Top-30), 1m=60d (cached majors) + on-demand 1m slices for ambiguous 15m bars
+Baseline v2 Params: Leverage=5x, SL=2.0% (-10% ROE), TP=3.0% (+15% ROE), Floor=4.0%, Trail=off
+MaxDD unit: linear non-compounded ROE percentage points (п.п. ROE) on fixed margin per trade
+
+--- J1.6: BREAK-EVEN ARITHMETIC (LEVERAGE 5x) ---
+Formula: BreakEven_Gross_ROE(%) = RoundTripCostPct(%) * Leverage
+  - Cost 0.16% (live costModel v2: 0.06%x2 + 0.04% slip) * 5x => +0.80% Gross ROE break-even
+  - Cost 0.20% (taker fee: 0.08%x2 + 0.04% slip)        * 5x => +1.00% Gross ROE break-even
+  - Cost 0.30% (stress illiquid altcoin tier)            * 5x => +1.50% Gross ROE break-even
+Interpretation: Whenever 0 < Mean Gross ROE < +1.00% (at 5x, 0.20% cost), strategy edge before fees is positive but smaller than fees+slippage => Mean Net@(0.20%) < 0.
+
+--- J1.1: LIVE VS BACKTEST v2 INDICATORS & CONFIG COMPARISON ---
+Parameter | Live Production (Code & settings.json) | Backtest v2 (Baseline) | Impact / Gap
+---|---|---|---
+rsi1h | RSI-14 on 15m (marketDataCollectorService.ts:241-243) | RSI-14 on 15m | Match
+bb1h | BB(20,2) on 15m (marketDataCollectorService.ts:307-313) | BB(20,2) on 15m | Match
+vwap | VWAP on 100 x 15m bars (marketDataCollectorService.ts:375-379) | VWAP on 48 x 15m bars (12h) | Minor drift (48 vs 100 bars)
+psarStatus1m / flips | PSAR(0.02,0.2) on 60 x 1m bars (collector:335-363) | PSAR(0.02,0.2) on 15m bars | Moderate divergence (15m smoother than 1m)
+volumeSpike | Closed bar[-2] / median(prev <=20 closed 15m bars) | Exact computeVolumeSpikeRatio() | Match
+change/high/low/vol | Live WEEX 24h rolling ticker | Rolling 96 x 15m bars | Near match (~24h window)
+Leverage | conservative 3-5x -> cap 2x (vol>=5/|24h|>=7) / 3x (vol>3.5/|24h|>=4) | Fixed 5x | Tested below in J1.4 Live Sensitivity
+SL / TP & ExitPolicy | Struct SL [1.0%,2.2%], TP4>=4.5%, minClose=6%, bypassTP=true, Trail 14%/3%, timeoutProfit 18h@6%, cost=0.16% | Fixed SL 2% / TP 3%, minClose=4%, bypassTP=false, Trail=false, cost=0.20% | Tested below in J1.4 Live Sensitivity
+
+Universe (30): live WEEX ccxt.fetchTickers (632 non-equity USDT perpetuals)
+Symbols: CROSSUSDT, BTCUSDT, ETHUSDT, 1000PEPEUSDT, BZUSDT, SOLUSDT, XPINUSDT, XRPUSDT, ZECUSDT, IDOLUSDT, LINKUSDT, AVAXUSDT, ZAMAUSDT, BNBUSDT, DOGEUSDT, BTWUSDT, TRXUSDT, BCHUSDT, LTCUSDT, XAUTUSDT, SUIUSDT, UNIUSDT, HYPEUSDT, KGENUSDT, ADAUSDT, XLMUSDT, PIEVERSEUSDT, AIOTUSDT, HBARUSDT, XMRUSDT
+
+[LOAD] Loaded 5/30 symbols (active: 5)
+[LOAD] Loaded 10/30 symbols (active: 10)
+[LOAD] Loaded 15/30 symbols (active: 15)
+[LOAD] Loaded 20/30 symbols (active: 20)
+[LOAD] Loaded 25/30 symbols (active: 25)
+[LOAD] Loaded 30/30 symbols (active: 30)
+
+--- J1.2: AMBIGUOUS 15m BARS & TIE-BREAKER SENSITIVITY (ALL 15m TRADES, n=26389) ---
+Ambiguous 15m trades (both SL & TP touched on same 15m bar): 382/26389 (1.45%) | Resolved via 60d 1m: 0, via on-demand 1m WEEX slice: 382 (newly fetched: 27), unresolved fallback: 0 (0.00%)
+  - SL_FIRST    (pure 15m conservative): WR=36.71%, MeanNet@0.20%=-1.154%, Sum=-30459.4 п.п.
+  - 1M_RESOLVED (actual 1m intra-bar)  : WR=37.58%, MeanNet@0.20%=-0.937%, Sum=-24734.4 п.п.
+  - TP_FIRST    (pure 15m optimistic)  : WR=38.16%, MeanNet@0.20%=-0.792%, Sum=-20909.4 п.п.
+
+Total trades simulated (1 active pos/symbol/engine): 26389
+  - patternScannerService (15m): 9262
+  - patternScannerService (1m):  0
+  - marketSignalScanner (15m):   17127
+
+--- ENGINE=patternScannerService [НЕ БОЕВОЙ ДВИЖОК — исключён из выводов и FDR] | TF=15m (IS 60% <= 2026-09-07T14:57:00.000Z < OOS 40%) ---
+Pattern | Side | Split | n | Ambig15m% | WR% | Mean Gross% | Mean Net@(0.20%) [SL/1m/TP] | Sum ROE | PF | MaxDD | 95% CI Net% | Rand p95 (Uncond / |24h|>=3%) | Better? | p_raw(1s) | OOS Pass
+---|---|---|---:|---:|---:|---:|---|---|---:|---:|---:|---|---|---|---|---|---|
+Отскок от дна / Пинбар поддержки (LONG) [НЕ БОЕВОЙ] | LONG | ALL | 4557 | 0.4% | 35.0% | -0.01% | -1.01% / -0.97% / -0.92% | -4595.0 | 0.78 | 4857.1 | [-1.28%, -0.73%] | -0.37% / -0.06% | нет/нет | 1.0000 | -
+Отскок от дна / Пинбар поддержки (LONG) [НЕ БОЕВОЙ] | LONG | IS-60% | 2644 | 0.3% | 37.2% | 0.49% | -0.51% / -0.47% / -0.43% | -1352.7 | 0.88 | 1810.7 | [-0.85%, -0.13%] | -0.12% / 0.29% | нет/нет | 0.9974 | -
+Отскок от дна / Пинбар поддержки (LONG) [НЕ БОЕВОЙ] | LONG | OOS-40% | 1913 | 0.4% | 32.0% | -0.69% | -1.69% / -1.66% / -1.59% | -3242.3 | 0.66 | 3465.0 | [-2.11%, -1.27%] | -0.10% / -0.21% | нет/нет | 1.0000 | N/A(NON-PROD)
+Шпиль на 1м / Ложный пробой (SHORT) [НЕ БОЕВОЙ] | SHORT | ALL | 4538 | 0.5% | 36.3% | 0.06% | -0.94% / -0.85% / -0.81% | -4247.9 | 0.80 | 4636.8 | [-1.24%, -0.66%] | 0.20% / -0.04% | нет/нет | 1.0000 | -
+Шпиль на 1м / Ложный пробой (SHORT) [НЕ БОЕВОЙ] | SHORT | IS-60% | 2712 | 0.4% | 35.2% | -0.14% | -1.14% / -1.08% / -1.03% | -3090.4 | 0.75 | 3347.4 | [-1.50%, -0.80%] | 0.00% / -0.16% | нет/нет | 1.0000 | -
+Шпиль на 1м / Ложный пробой (SHORT) [НЕ БОЕВОЙ] | SHORT | OOS-40% | 1826 | 0.6% | 37.9% | 0.37% | -0.63% / -0.51% / -0.48% | -1157.4 | 0.86 | 1481.4 | [-1.07%, -0.14%] | -0.05% / 0.34% | нет/нет | 0.9966 | N/A(NON-PROD)
+SAR Peak Reversal / Параболический разворот (SHORT) [НЕ БОЕВОЙ] | SHORT | ALL | 91 | 2.2% | 34.1% | -1.41% | -2.41% / -2.14% / -1.86% | -219.5 | 0.61 | 265.3 | [-4.46%, -0.14%] | 0.39% / 0.60% | нет/нет | 0.9832 | -
+SAR Peak Reversal / Параболический разворот (SHORT) [НЕ БОЕВОЙ] | SHORT | IS-60% | 55 | 0.0% | 38.2% | 0.36% | -0.64% / -0.64% / -0.64% | -35.2 | 0.88 | 81.0 | [-3.52%, 2.36%] | 0.68% / 0.57% | нет/нет | 0.6650 | -
+SAR Peak Reversal / Параболический разворот (SHORT) [НЕ БОЕВОЙ] | SHORT | OOS-40% | 36 | 5.6% | 27.8% | -4.12% | -5.12% / -4.43% / -3.73% | -184.3 | 0.32 | 187.3 | [-7.98%, -1.80%] | 1.63% / 1.38% | нет/нет | 0.9987 | N/A(NON-PROD)
+SAR Bottom Reversal / Отскок пролива (LONG) [НЕ БОЕВОЙ] | LONG | ALL | 76 | 0.0% | 25.0% | -2.57% | -3.57% / -3.57% / -3.57% | -271.5 | 0.45 | 285.5 | [-5.70%, -1.29%] | 0.98% / 1.19% | нет/нет | 0.9989 | -
+SAR Bottom Reversal / Отскок пролива (LONG) [НЕ БОЕВОЙ] | LONG | IS-60% | 40 | 0.0% | 27.5% | -2.40% | -3.40% / -3.40% / -3.40% | -135.9 | 0.48 | 149.9 | [-6.41%, -0.26%] | 1.60% / 2.12% | нет/нет | 0.9810 | -
+SAR Bottom Reversal / Отскок пролива (LONG) [НЕ БОЕВОЙ] | LONG | OOS-40% | 36 | 0.0% | 22.2% | -2.77% | -3.77% / -3.77% / -3.77% | -135.7 | 0.43 | 186.9 | [-6.59%, -0.40%] | 1.73% / 2.06% | нет/нет | 0.9874 | N/A(NON-PROD)
+
+--- ENGINE=marketSignalScanner [БОЕВОЙ ДВИЖОК] | TF=15m (IS 60% <= 2026-09-07T15:24:00.000Z < OOS 40%) ---
+Pattern | Side | Split | n | Ambig15m% | WR% | Mean Gross% | Mean Net@(0.20%) [SL/1m/TP] | Sum ROE | PF | MaxDD | 95% CI Net% | Rand p95 (Uncond / |24h|>=3%) | Better? | p_raw(1s) | OOS Pass
+---|---|---|---:|---:|---:|---:|---|---|---:|---:|---:|---|---|---|---|---|---|
+🎯 Bottom Wick Retest (Ретест дна) | LONG | ALL | 1286 | 0.0% | 36.5% | 0.01% | -0.99% / -0.99% / -0.99% | -1279.4 | 0.80 | 1435.5 | [-1.55%, -0.44%] | -0.55% / -0.24% | нет/нет | 0.9997 | -
+🎯 Bottom Wick Retest (Ретест дна) | LONG | IS-60% | 745 | 0.0% | 38.4% | 0.42% | -0.58% / -0.58% / -0.58% | -433.3 | 0.88 | 712.1 | [-1.34%, 0.17%] | -0.25% / -0.10% | нет/нет | 0.9351 | -
+🎯 Bottom Wick Retest (Ретест дна) | LONG | OOS-40% | 541 | 0.0% | 34.0% | -0.56% | -1.56% / -1.56% / -1.56% | -846.1 | 0.70 | 956.8 | [-2.40%, -0.69%] | -0.22% / 0.09% | нет/нет | 0.9998 | FAIL
+🧹 False Breakout (Ложный пробой) | SHORT | ALL | 8279 | 3.0% | 36.8% | -0.58% | -1.58% / -1.12% / -0.83% | -13055.7 | 0.76 | 13286.0 | [-1.82%, -1.34%] | -0.05% / 0.30% | нет/нет | 1.0000 | -
+🧹 False Breakout (Ложный пробой) | SHORT | IS-60% | 4560 | 2.8% | 37.2% | -0.45% | -1.45% / -1.01% / -0.76% | -6608.4 | 0.78 | 6896.7 | [-1.78%, -1.10%] | -0.10% / -0.05% | нет/нет | 1.0000 | -
+🧹 False Breakout (Ложный пробой) | SHORT | OOS-40% | 3719 | 3.3% | 36.4% | -0.73% | -1.73% / -1.27% / -0.92% | -6447.3 | 0.74 | 6471.7 | [-2.11%, -1.36%] | -0.03% / 0.02% | нет/нет | 1.0000 | FAIL
+💀 Volume Climax Bottom (Recovery) | LONG | ALL | 215 | 0.0% | 36.7% | -0.33% | -1.33% / -1.33% / -1.33% | -286.8 | 0.73 | 293.2 | [-2.66%, -0.11%] | 0.14% / 0.17% | нет/нет | 0.9755 | -
+💀 Volume Climax Bottom (Recovery) | LONG | IS-60% | 127 | 0.0% | 39.4% | 0.42% | -0.58% / -0.58% / -0.58% | -74.3 | 0.87 | 188.6 | [-2.25%, 1.24%] | 0.63% / 0.69% | нет/нет | 0.7461 | -
+💀 Volume Climax Bottom (Recovery) | LONG | OOS-40% | 88 | 0.0% | 33.0% | -1.42% | -2.42% / -2.42% / -2.42% | -212.5 | 0.57 | 257.7 | [-4.42%, -0.47%] | 0.51% / 1.15% | нет/нет | 0.9886 | FAIL
+⚡ 1m Spire Climax Bottom (Шпиль снизу) | LONG | ALL | 1434 | 1.8% | 41.0% | 0.52% | -0.48% / -0.21% / -0.03% | -695.1 | 0.92 | 839.7 | [-1.09%, 0.13%] | -0.45% / -0.16% | нет/нет | 0.9385 | -
+⚡ 1m Spire Climax Bottom (Шпиль снизу) | LONG | IS-60% | 716 | 1.5% | 40.5% | 0.35% | -0.65% / -0.33% / -0.26% | -462.2 | 0.89 | 630.9 | [-1.56%, 0.20%] | -0.03% / 0.20% | нет/нет | 0.9266 | -
+⚡ 1m Spire Climax Bottom (Шпиль снизу) | LONG | OOS-40% | 718 | 2.1% | 41.5% | 0.68% | -0.32% / -0.08% / 0.20% | -232.9 | 0.95 | 611.2 | [-1.23%, 0.53%] | -0.14% / 0.28% | нет/нет | 0.7673 | FAIL
+⚡ EXTREME OVERSOLD DIP (Early Limit LONG Entry) | LONG | ALL | 379 | 0.0% | 32.7% | -0.19% | -1.19% / -1.19% / -1.19% | -450.1 | 0.72 | 497.4 | [-2.05%, -0.27%] | -0.38% / -0.15% | нет/нет | 0.9954 | -
+⚡ EXTREME OVERSOLD DIP (Early Limit LONG Entry) | LONG | IS-60% | 231 | 0.0% | 34.2% | -0.01% | -1.01% / -1.01% / -1.01% | -232.2 | 0.74 | 249.2 | [-2.09%, 0.06%] | -0.09% / 0.36% | нет/нет | 0.9639 | -
+⚡ EXTREME OVERSOLD DIP (Early Limit LONG Entry) | LONG | OOS-40% | 148 | 0.0% | 30.4% | -0.47% | -1.47% / -1.47% / -1.47% | -217.9 | 0.69 | 325.5 | [-3.04%, 0.09%] | -0.22% / 0.16% | нет/нет | 0.9708 | FAIL
+💎 ИДЕАЛЬНЫЙ ЛОНГ (Smart Liquidity Floor) | LONG | ALL | 1722 | 0.6% | 38.8% | 0.26% | -0.74% / -0.64% / -0.58% | -1275.9 | 0.85 | 1583.4 | [-1.23%, -0.25%] | -0.57% / -0.39% | нет/нет | 0.9985 | -
+💎 ИДЕАЛЬНЫЙ ЛОНГ (Smart Liquidity Floor) | LONG | IS-60% | 870 | 0.7% | 42.2% | 0.95% | -0.05% / 0.06% / 0.12% | -44.4 | 0.99 | 632.7 | [-0.70%, 0.58%] | -0.30% / -0.12% | да/да | 0.5589 | -
+💎 ИДЕАЛЬНЫЙ ЛОНГ (Smart Liquidity Floor) | LONG | OOS-40% | 852 | 0.6% | 35.3% | -0.45% | -1.45% / -1.36% / -1.30% | -1231.5 | 0.74 | 1373.5 | [-2.12%, -0.71%] | -0.15% / 0.13% | нет/нет | 1.0000 | FAIL
+🧹 Снятие ликвидности снизу (Bottom Liquidity Sweep) | LONG | ALL | 366 | 0.0% | 33.9% | -0.07% | -1.07% / -1.07% / -1.07% | -392.5 | 0.79 | 629.6 | [-2.15%, -0.04%] | 0.06% / 0.09% | нет/нет | 0.9758 | -
+🧹 Снятие ликвидности снизу (Bottom Liquidity Sweep) | LONG | IS-60% | 208 | 0.0% | 29.3% | -1.24% | -2.24% / -2.24% / -2.24% | -465.7 | 0.62 | 598.2 | [-3.64%, -0.87%] | 0.55% / 0.77% | нет/нет | 0.9991 | -
+🧹 Снятие ликвидности снизу (Bottom Liquidity Sweep) | LONG | OOS-40% | 158 | 0.0% | 39.9% | 1.46% | 0.46% / 0.46% / 0.46% | 73.2 | 1.11 | 175.8 | [-1.11%, 2.11%] | 0.02% / 0.54% | да/нет | 0.2878 | FAIL
+💎 ИДЕАЛЬНЫЙ ШОРТ (Smart Liquidity Lock) | SHORT | ALL | 1772 | 0.6% | 38.1% | 0.04% | -0.96% / -0.84% / -0.81% | -1707.6 | 0.82 | 2030.0 | [-1.47%, -0.46%] | -0.02% / 0.24% | нет/нет | 0.9999 | -
+💎 ИДЕАЛЬНЫЙ ШОРТ (Smart Liquidity Lock) | SHORT | IS-60% | 1078 | 0.3% | 35.9% | -0.53% | -1.53% / -1.48% / -1.46% | -1650.7 | 0.73 | 1735.5 | [-2.16%, -0.87%] | -0.18% / 0.02% | нет/нет | 1.0000 | -
+💎 ИДЕАЛЬНЫЙ ШОРТ (Smart Liquidity Lock) | SHORT | OOS-40% | 694 | 1.2% | 41.6% | 0.92% | -0.08% / 0.17% / 0.21% | -56.9 | 0.98 | 485.9 | [-0.89%, 0.75%] | -0.02% / -0.28% | нет/да | 0.5769 | FAIL
+⚡ EXTREME OVERBOUGHT PEAK (Early Limit SHORT Entry) | SHORT | ALL | 316 | 0.0% | 34.5% | -0.30% | -1.30% / -1.30% / -1.30% | -410.0 | 0.72 | 579.3 | [-2.31%, -0.27%] | 0.02% / 0.07% | нет/нет | 0.9931 | -
+⚡ EXTREME OVERBOUGHT PEAK (Early Limit SHORT Entry) | SHORT | IS-60% | 185 | 0.0% | 35.7% | -0.02% | -1.02% / -1.02% / -1.02% | -188.7 | 0.76 | 355.2 | [-2.35%, 0.31%] | -0.07% / 0.04% | нет/нет | 0.9321 | -
+⚡ EXTREME OVERBOUGHT PEAK (Early Limit SHORT Entry) | SHORT | OOS-40% | 131 | 0.0% | 32.8% | -0.69% | -1.69% / -1.69% / -1.69% | -221.2 | 0.65 | 277.7 | [-3.30%, -0.12%] | 0.82% / 0.46% | нет/нет | 0.9791 | FAIL
+💀 СЛИВ МОНЕТЫ (SAR Reversal at Peak) | SHORT | ALL | 489 | 7.8% | 37.6% | -0.58% | -1.58% / -0.56% / 0.36% | -772.8 | 0.77 | 819.7 | [-2.65%, -0.56%] | -0.06% / -0.06% | нет/нет | 0.9981 | -
+💀 СЛИВ МОНЕТЫ (SAR Reversal at Peak) | SHORT | IS-60% | 265 | 6.8% | 38.9% | -0.25% | -1.25% / -0.22% / 0.44% | -332.1 | 0.81 | 413.0 | [-2.73%, 0.26%] | 0.08% / -0.12% | нет/нет | 0.9522 | -
+💀 СЛИВ МОНЕТЫ (SAR Reversal at Peak) | SHORT | OOS-40% | 224 | 8.9% | 36.2% | -0.97% | -1.97% / -0.96% / 0.26% | -440.7 | 0.71 | 472.0 | [-3.52%, -0.34%] | 0.40% / 0.15% | нет/нет | 0.9930 | FAIL
+🎯 Wick Zone Retest (Ретест фитиля) | SHORT | ALL | 430 | 0.0% | 37.9% | 0.36% | -0.64% / -0.64% / -0.64% | -273.4 | 0.86 | 418.6 | [-1.52%, 0.32%] | -0.03% / -0.26% | нет/нет | 0.9073 | -
+🎯 Wick Zone Retest (Ретест фитиля) | SHORT | IS-60% | 230 | 0.0% | 37.8% | 0.43% | -0.57% / -0.57% / -0.57% | -131.1 | 0.88 | 237.2 | [-1.83%, 0.68%] | -0.14% / 0.03% | нет/нет | 0.8046 | -
+🎯 Wick Zone Retest (Ретест фитиля) | SHORT | OOS-40% | 200 | 0.0% | 38.0% | 0.29% | -0.71% / -0.71% / -0.71% | -142.3 | 0.84 | 231.3 | [-2.12%, 0.66%] | 0.59% / 0.34% | нет/нет | 0.8464 | FAIL
+💥 ПРОЛИВ (SAR Bottom Reversal) | LONG | ALL | 89 | 5.6% | 44.9% | 1.35% | 0.35% / 0.92% / 1.76% | 31.5 | 1.06 | 85.5 | [-2.23%, 2.96%] | 1.24% / 1.27% | нет/нет | 0.3918 | -
+💥 ПРОЛИВ (SAR Bottom Reversal) | LONG | IS-60% | 43 | 7.0% | 41.9% | 1.07% | 0.07% / 0.65% / 1.81% | 2.8 | 1.01 | 85.5 | [-3.44%, 3.69%] | 2.14% / 2.02% | нет/нет | 0.4860 | -
+💥 ПРОЛИВ (SAR Bottom Reversal) | LONG | OOS-40% | 46 | 4.3% | 47.8% | 1.62% | 0.62% / 1.17% / 1.71% | 28.7 | 1.11 | 85.4 | [-2.83%, 4.03%] | 2.13% / 2.42% | нет/нет | 0.3653 | FAIL
+⚡ 1m Spire Climax (Шпиль на 1м) | SHORT | ALL | 153 | 1.3% | 31.4% | -1.46% | -2.46% / -2.29% / -2.13% | -375.8 | 0.61 | 434.5 | [-4.06%, -0.74%] | -0.07% / -0.02% | нет/нет | 0.9973 | -
+⚡ 1m Spire Climax (Шпиль на 1м) | SHORT | IS-60% | 96 | 0.0% | 35.4% | -0.89% | -1.89% / -1.89% / -1.89% | -181.4 | 0.70 | 299.6 | [-4.20%, 0.31%] | 0.36% / 0.22% | нет/нет | 0.9491 | -
+⚡ 1m Spire Climax (Шпиль на 1м) | SHORT | OOS-40% | 57 | 3.5% | 24.6% | -2.41% | -3.41% / -2.97% / -2.53% | -194.4 | 0.47 | 204.9 | [-5.80%, -0.81%] | 1.41% / 1.04% | нет/нет | 0.9938 | FAIL
+💀 Volume Climax (Predictive Dump) | SHORT | ALL | 168 | 0.0% | 36.3% | 0.20% | -0.80% / -0.80% / -0.80% | -133.9 | 0.83 | 348.7 | [-2.17%, 0.70%] | 0.27% / 0.26% | нет/нет | 0.8521 | -
+💀 Volume Climax (Predictive Dump) | SHORT | IS-60% | 87 | 0.0% | 28.7% | -1.16% | -2.16% / -2.16% / -2.16% | -188.3 | 0.56 | 230.3 | [-3.84%, -0.31%] | 0.66% / 0.97% | нет/нет | 0.9869 | -
+💀 Volume Climax (Predictive Dump) | SHORT | OOS-40% | 81 | 0.0% | 44.4% | 1.67% | 0.67% / 0.67% / 0.67% | 54.4 | 1.16 | 118.4 | [-1.66%, 2.97%] | 0.76% / 0.30% | нет/да | 0.2854 | FAIL
+🔥 Reversal from Dump (Разворот пролива) | LONG | ALL | 13 | 0.0% | 30.8% | -3.75% | -4.75% / -4.75% / -4.75% | -61.8 | 0.08 | 61.8 | [-7.30%, -1.93%] | 2.67% / 2.59% | нет/нет | 0.9968 | -
+🔥 Reversal from Dump (Разворот пролива) | LONG | IS-60% | 6 | 0.0% | 33.3% | -2.37% | -3.37% / -3.37% / -3.37% | -20.2 | 0.19 | 20.2 | [-7.27%, 0.58%] | 4.58% / 4.79% | нет/нет | 0.9081 | -
+🔥 Reversal from Dump (Разворот пролива) | LONG | OOS-40% | 7 | 0.0% | 28.6% | -4.94% | -5.94% / -5.94% / -5.94% | -41.6 | 0.01 | 41.8 | [-9.41%, -2.48%] | 3.65% / 4.48% | нет/нет | 0.9889 | FAIL
+🔥 Vertical Exhaustion (Разворот) | SHORT | ALL | 16 | 0.0% | 50.0% | 1.87% | 0.87% / 0.87% / 0.87% | 13.9 | 1.43 | 19.2 | [-2.00%, 4.24%] | 2.44% / 2.64% | нет/нет | 0.3016 | -
+🔥 Vertical Exhaustion (Разворот) | SHORT | IS-60% | 13 | 0.0% | 46.2% | 1.95% | 0.95% / 0.95% / 0.95% | 12.3 | 1.44 | 15.0 | [-2.43%, 4.79%] | 3.27% / 2.68% | нет/нет | 0.3178 | -
+🔥 Vertical Exhaustion (Разворот) | SHORT | OOS-40% | 3 | 0.0% | 66.7% | 1.51% | 0.51% / 0.51% / 0.51% | 1.5 | 1.36 | 4.2 | [-4.23%, 5.28%] | 6.36% / 9.35% | нет/нет | 0.4347 | FAIL
+
+--- J1.5: IS-60% VS OOS-40% STABILITY & MULTIPLE-TESTING CORRECTIONS (PRODUCTION ONLY: marketSignalScanner, M_prod = 16, tested in OOS = 16, alpha_bonf = 0.003125) ---
+Engine | Pattern | Side | TF | IS MeanNet% (n) | OOS MeanNet% (n) | OOS CondRandP95% | t-stat | p_raw (1-sided) | p_Bonf(M=16) | q_BH(M=16) | q_BH(tested)
+---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+marketSignalScanner | 💀 Volume Climax (Predictive Dump) | SHORT | 15m | -2.16% (n=87) | 0.67% (n=81) | 0.30% | 0.57 | 0.28542 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 🧹 Снятие ликвидности снизу (Bottom Liquidity Sweep) | LONG | 15m | -2.24% (n=208) | 0.46% (n=158) | 0.54% | 0.56 | 0.28775 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 💥 ПРОЛИВ (SAR Bottom Reversal) | LONG | 15m | 0.07% (n=43) | 0.62% (n=46) | 2.42% | 0.35 | 0.36534 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 🔥 Vertical Exhaustion (Разворот) | SHORT | 15m | 0.95% (n=13) | 0.51% (n=3) | 9.35% | 0.19 | 0.43468 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 💎 ИДЕАЛЬНЫЙ ШОРТ (Smart Liquidity Lock) | SHORT | 15m | -1.53% (n=1078) | -0.08% (n=694) | -0.28% | -0.19 | 0.57691 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | ⚡ 1m Spire Climax Bottom (Шпиль снизу) | LONG | 15m | -0.65% (n=716) | -0.32% (n=718) | 0.28% | -0.73 | 0.76735 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 🎯 Wick Zone Retest (Ретест фитиля) | SHORT | 15m | -0.57% (n=230) | -0.71% (n=200) | 0.34% | -1.02 | 0.84642 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | ⚡ EXTREME OVERSOLD DIP (Early Limit LONG Entry) | LONG | 15m | -1.00% (n=231) | -1.47% (n=148) | 0.16% | -1.91 | 0.97082 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | ⚡ EXTREME OVERBOUGHT PEAK (Early Limit SHORT Entry) | SHORT | 15m | -1.02% (n=185) | -1.69% (n=131) | 0.47% | -2.06 | 0.97911 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 💀 Volume Climax Bottom (Recovery) | LONG | 15m | -0.58% (n=127) | -2.42% (n=88) | 1.15% | -2.32 | 0.98864 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 🔥 Reversal from Dump (Разворот пролива) | LONG | 15m | -3.37% (n=6) | -5.95% (n=7) | 4.48% | -3.06 | 0.98886 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 💀 СЛИВ МОНЕТЫ (SAR Reversal at Peak) | SHORT | 15m | -1.25% (n=265) | -1.97% (n=224) | 0.15% | -2.48 | 0.99304 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | ⚡ 1m Spire Climax (Шпиль на 1м) | SHORT | 15m | -1.89% (n=96) | -3.41% (n=57) | 1.04% | -2.58 | 0.99381 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 🎯 Bottom Wick Retest (Ретест дна) | LONG | 15m | -0.58% (n=745) | -1.56% (n=541) | 0.09% | -3.61 | 0.99983 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 💎 ИДЕАЛЬНЫЙ ЛОНГ (Smart Liquidity Floor) | LONG | 15m | -0.05% (n=870) | -1.45% (n=852) | 0.13% | -4.00 | 0.99997 | 1.00000 | 1.00000 | 1.00000
+marketSignalScanner | 🧹 False Breakout (Ложный пробой) | SHORT | 15m | -1.45% (n=4560) | -1.73% (n=3719) | 0.01% | -9.04 | 1.00000 | 1.00000 | 1.00000 | 1.00000
+
+--- НЕ БОЕВОЙ ДВИЖОК (patternScannerService — в server/ НЕ вызывается, исключён из выводов и FDR M_prod) ---
+patternScannerService [НЕ БОЕВОЙ ДВИЖОК] | Отскок от дна / Пинбар поддержки (LONG) | LONG | 15m | -0.51% (n=2644) | -1.70% (n=1913) | -0.21% | -7.72 | 1.00000 | EXCLUDED | EXCLUDED | EXCLUDED
+patternScannerService [НЕ БОЕВОЙ ДВИЖОК] | Шпиль на 1м / Ложный пробой (SHORT) | SHORT | 15m | -1.14% (n=2712) | -0.63% (n=1826) | 0.34% | -2.71 | 0.99663 | EXCLUDED | EXCLUDED | EXCLUDED
+patternScannerService [НЕ БОЕВОЙ ДВИЖОК] | SAR Peak Reversal / Параболический разворот (SHORT) | SHORT | 15m | -0.64% (n=55) | -5.12% (n=36) | 1.38% | -3.23 | 0.99867 | EXCLUDED | EXCLUDED | EXCLUDED
+patternScannerService [НЕ БОЕВОЙ ДВИЖОК] | SAR Bottom Reversal / Отскок пролива (LONG) | LONG | 15m | -3.40% (n=40) | -3.77% (n=36) | 2.06% | -2.34 | 0.98738 | EXCLUDED | EXCLUDED | EXCLUDED
+
+--- J1.4: LIVE CONFIG SENSITIVITY RUN ON OOS-40% (15m) ---
+Baseline v2: fixed 5x, SL 2.0%, TP 3.0%, minNormalAutoClose=4%, bypassTP=false, Trail=off, cost=0.20%
+Live Approx: settings.json conservative vol-capped leverage (5x->3x/2x), Struct SL [1.0%,2.2%], TP4=4.5%, minNormalAutoClose=6%, bypassTP=true, Trail 14%/3%, timeoutProfit 18h@6%, cost=0.16% & 0.20%
+Group | n | AvgLev | AvgSL% | Base@0.20% | Live@0.16% [CI95] | Live@0.20% [CI95] | t(0.20) | p_raw | p_Bonf16 | q_BH16 | LiveCondRandP95(0.16/0.20) | BeatRand(0.16/0.20) | Live WR@0.16% | MaxDD@0.16%
+---|---:|---:|---:|---:|---|---|---:|---:|---:|---:|---|---|---:|---:|
+patternScannerService:Отскок от дна / Пинбар поддержки (LONG):LONG [НЕ БОЕВОЙ ДВИЖОК] | 1913 | 2.70x | 1.18% | -1.70% | -0.57% [-0.76, -0.36] | -0.68% [-0.88, -0.47] | -6.59 | 1.00000 | EXCLUDED | EXCLUDED | -0.02% / -0.10% | нет/нет | 27.6% | 1175.3
+patternScannerService:Шпиль на 1м / Ложный пробой (SHORT):SHORT [НЕ БОЕВОЙ ДВИЖОК] | 1826 | 2.69x | 1.18% | -0.63% | -0.21% [-0.43, 0.03] | -0.32% [-0.55, -0.09] | -2.74 | 0.99688 | EXCLUDED | EXCLUDED | 0.27% / 0.19% | нет/нет | 30.2% | 680.7
+patternScannerService:SAR Peak Reversal / Параболический разворот (SHORT):SHORT [НЕ БОЕВОЙ ДВИЖОК] | 36 | 2.22x | 1.46% | -5.12% | -1.41% [-2.72, 0.10] | -1.50% [-2.70, -0.06] | -2.14 | 0.98046 | EXCLUDED | EXCLUDED | 1.02% / 0.93% | нет/нет | 22.2% | 54.1
+patternScannerService:SAR Bottom Reversal / Отскок пролива (LONG):LONG [НЕ БОЕВОЙ ДВИЖОК] | 36 | 2.28x | 1.43% | -3.77% | -0.57% [-2.05, 1.06] | -0.66% [-2.13, 0.92] | -0.81 | 0.78895 | EXCLUDED | EXCLUDED | 1.15% / 1.07% | нет/нет | 25.0% | 66.2
+marketSignalScanner:🎯 Bottom Wick Retest (Ретест дна):LONG | 541 | 2.07x | 1.16% | -1.56% | -0.67% [-0.96, -0.34] | -0.75% [-1.04, -0.41] | -4.61 | 1.00000 | 1.00000 | 1.00000 | 0.14% / 0.06% | нет/нет | 23.8% | 416.1
+marketSignalScanner:🧹 False Breakout (Ложный пробой):SHORT | 3719 | 2.01x | 1.79% | -1.73% | -0.41% [-0.58, -0.23] | -0.49% [-0.67, -0.31] | -5.50 | 1.00000 | 1.00000 | 1.00000 | 0.18% / 0.09% | нет/нет | 28.7% | 1577.5
+marketSignalScanner:💀 Volume Climax Bottom (Recovery):LONG | 88 | 2.38x | 1.17% | -2.42% | -0.49% [-1.39, 0.43] | -0.59% [-1.40, 0.35] | -1.31 | 0.90287 | 1.00000 | 1.00000 | 0.36% / 0.28% | нет/нет | 31.8% | 83.7
+marketSignalScanner:⚡ 1m Spire Climax Bottom (Шпиль снизу):LONG | 718 | 2.00x | 1.67% | -0.32% | -0.01% [-0.41, 0.41] | -0.09% [-0.49, 0.31] | -0.45 | 0.67423 | 1.00000 | 1.00000 | 0.36% / 0.27% | нет/нет | 29.9% | 202.0
+marketSignalScanner:⚡ EXTREME OVERSOLD DIP (Early Limit LONG Entry):LONG | 148 | 2.62x | 1.02% | -1.47% | -0.79% [-1.41, -0.09] | -0.89% [-1.57, -0.17] | -2.61 | 0.99503 | 1.00000 | 1.00000 | 0.16% / 0.07% | нет/нет | 26.4% | 156.8
+marketSignalScanner:💎 ИДЕАЛЬНЫЙ ЛОНГ (Smart Liquidity Floor):LONG | 852 | 2.28x | 1.06% | -1.45% | -0.45% [-0.73, -0.18] | -0.55% [-0.81, -0.27] | -3.85 | 0.99994 | 1.00000 | 1.00000 | 0.11% / 0.03% | нет/нет | 25.7% | 484.0
+marketSignalScanner:🧹 Снятие ликвидности снизу (Bottom Liquidity Sweep):LONG | 158 | 2.02x | 1.59% | 0.46% | 0.05% [-0.67, 0.76] | -0.03% [-0.71, 0.65] | -0.09 | 0.53483 | 1.00000 | 1.00000 | 0.26% / 0.18% | нет/нет | 33.5% | 81.9
+marketSignalScanner:💎 ИДЕАЛЬНЫЙ ШОРТ (Smart Liquidity Lock):SHORT | 694 | 2.29x | 1.01% | -0.08% | 0.10% [-0.25, 0.45] | 0.01% [-0.32, 0.37] | 0.06 | 0.47713 | 1.00000 | 1.00000 | 0.14% / 0.06% | нет/нет | 28.7% | 165.8
+marketSignalScanner:⚡ EXTREME OVERBOUGHT PEAK (Early Limit SHORT Entry):SHORT | 131 | 2.66x | 1.00% | -1.69% | -0.97% [-1.59, -0.29] | -1.07% [-1.70, -0.37] | -3.10 | 0.99882 | 1.00000 | 1.00000 | 0.44% / 0.36% | нет/нет | 22.9% | 135.8
+marketSignalScanner:💀 СЛИВ МОНЕТЫ (SAR Reversal at Peak):SHORT | 224 | 2.00x | 2.12% | -1.97% | 0.14% [-0.67, 0.95] | 0.06% [-0.70, 0.87] | 0.14 | 0.44354 | 1.00000 | 1.00000 | 0.49% / 0.41% | нет/нет | 36.2% | 105.2
+marketSignalScanner:🎯 Wick Zone Retest (Ретест фитиля):SHORT | 200 | 2.08x | 1.05% | -0.71% | -0.47% [-0.92, 0.02] | -0.55% [-1.04, -0.03] | -2.17 | 0.98424 | 1.00000 | 1.00000 | 0.31% / 0.23% | нет/нет | 29.0% | 110.4
+marketSignalScanner:💥 ПРОЛИВ (SAR Bottom Reversal):LONG | 46 | 2.00x | 1.97% | 0.62% | 0.59% [-1.00, 2.31] | 0.51% [-1.06, 2.19] | 0.60 | 0.27648 | 1.00000 | 1.00000 | 1.30% / 1.22% | нет/нет | 41.3% | 43.2
+marketSignalScanner:⚡ 1m Spire Climax (Шпиль на 1м):SHORT | 57 | 2.00x | 1.00% | -3.41% | -1.40% [-1.99, -0.67] | -1.48% [-2.06, -0.68] | -4.32 | 0.99997 | 1.00000 | 1.00000 | 0.59% / 0.51% | нет/нет | 14.0% | 83.0
+marketSignalScanner:💀 Volume Climax (Predictive Dump):SHORT | 81 | 2.30x | 1.16% | 0.67% | 0.10% [-0.89, 1.22] | 0.01% [-0.94, 1.15] | 0.03 | 0.49025 | 1.00000 | 1.00000 | 0.36% / 0.27% | нет/нет | 30.9% | 55.1
+marketSignalScanner:🔥 Reversal from Dump (Разворот пролива):LONG | 7 | 3.71x | 1.17% | -5.95% | -2.89% [-4.92, -0.97] | -3.03% [-5.11, -1.03] | -2.75 | 0.98345 | 1.00000 | 1.00000 | 1.97% / 1.88% | нет/нет | 28.6% | 20.6
+marketSignalScanner:🔥 Vertical Exhaustion (Разворот):SHORT | 3 | 5.00x | 1.00% | 0.51% | -0.99% [-4.03, 0.71] | -1.19% [-4.23, 0.51] | -0.78 | 0.74230 | 1.00000 | 1.00000 | 5.01% / 4.93% | нет/нет | 66.7% | 4.0
+
+--- J1.7: FIXED CONTROL UNIVERSE COMPARISON (20 LIQUID MAJORS, NO 24H VOLUME SELECTION) ---
+Control overlap with Live Top-30: 18/20 symbols
+  - Pooled marketSignalScanner (15m, n=7001): WR=36.7%, MeanNet@0.20%=-1.04% [-1.28%, -0.82%]
+  - OOS-40% marketSignalScanner (15m, n=2898): WR=36.7%, MeanNet@0.20%=-1.01% [-1.41%, -0.65%]
+  - OOS Volume Climax SHORT (control n=27): Base@0.20%=0.06% [-3.95%, 4.07%] | Live@0.16%=0.36% [-1.43%, 2.42%]
+  - OOS ПРОЛИВ LONG (control n=15): Base@0.20%=1.77% [-4.16%, 7.70%] | Live@0.16%=0.76% [-2.04%, 3.60%]
+
+--- POOLED SUMMARY & COST SENSITIVITY BY ENGINE/TIMEFRAME ---
+patternScannerService [НЕ БОЕВОЙ ДВИЖОК] (15m, n=9262, WR=35.6%): MeanGross=-0.01% | Net@0.16%=-0.81% | Net@0.20%=-1.01% (Sum=-9333.9 п.п., MaxDD=9437.0 п.п.) | Net@0.30%=-1.51%
+marketSignalScanner [БОЕВОЙ ДВИЖОК] (15m, n=17127, WR=37.3%): MeanGross=-0.23% | Net@0.16%=-1.03% | Net@0.20%=-1.23% (Sum=-21125.4 п.п., MaxDD=21326.3 п.п.) | Net@0.30%=-1.73%
+
+PRODUCTION OOS PASSING STRATEGIES (0, marketSignalScanner only; patternScannerService excluded): NONE
